@@ -1,0 +1,88 @@
+"""Entry point: python -m app.main"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import sys
+
+from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
+from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.types import BotCommand, BotCommandScopeChat
+
+from app.bot.handlers import admin, common, filters, listings, payments
+from app.bot.middlewares import DbUserMiddleware
+from app.config import settings
+from app.db.session import init_db
+from app.scheduler import build_scheduler
+
+log = logging.getLogger("budaflats")
+
+COMMANDS = {
+    "en": [
+        ("filters", "Manage filters"), ("favorites", "Saved listings"),
+        ("subscription", "Plan and payment"), ("settings", "Language, night mode, pause"),
+        ("help", "Help"), ("paysupport", "Payment support"), ("start", "Restart"),
+    ],
+    "ru": [
+        ("filters", "Фильтры"), ("favorites", "Избранное"), ("subscription", "Подписка"),
+        ("settings", "Язык, ночной режим, пауза"), ("help", "Помощь"),
+        ("paysupport", "Поддержка по оплате"), ("start", "Начать заново"),
+    ],
+}
+
+
+def build_dispatcher() -> Dispatcher:
+    dp = Dispatcher(storage=MemoryStorage())
+    dp.update.outer_middleware(DbUserMiddleware())
+    dp.include_routers(admin.router, common.router, filters.router, listings.router, payments.router)
+    dp.include_router(common.fallback_router)
+    return dp
+
+
+async def set_commands(bot: Bot) -> None:
+    for lang, cmds in COMMANDS.items():
+        await bot.set_my_commands(
+            [BotCommand(command=c, description=d) for c, d in cmds],
+            language_code=None if lang == "en" else lang,
+        )
+    if settings.admin_id:
+        admin_cmds = [BotCommand(command=c, description=d) for c, d in COMMANDS["en"]] + [
+            BotCommand(command="stats", description="Admin: stats"),
+            BotCommand(command="parsers", description="Admin: parser status"),
+            BotCommand(command="broadcast", description="Admin: broadcast"),
+        ]
+        try:
+            await bot.set_my_commands(admin_cmds, scope=BotCommandScopeChat(chat_id=settings.admin_id))
+        except Exception as e:  # admin has not started the bot yet
+            log.warning("admin commands not set: %r", e)
+
+
+async def main() -> None:
+    logging.basicConfig(
+        level=logging.INFO, stream=sys.stdout,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    if not settings.bot_token:
+        raise SystemExit("BOT_TOKEN is not set (see .env.example)")
+    if not settings.admin_id:
+        log.warning("ADMIN_ID is not set: admin commands and parser alerts are disabled")
+
+    await init_db()
+    bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    dp = build_dispatcher()
+    await set_commands(bot)
+    sched = build_scheduler(bot)
+    sched.start()
+    log.info("BudaFlats Alert started; sources: %s", ", ".join(settings.enabled_sources))
+    try:
+        await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+    finally:
+        sched.shutdown(wait=False)
+        await bot.session.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
