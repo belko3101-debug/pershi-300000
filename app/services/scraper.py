@@ -18,7 +18,6 @@ from app.db.models import Delivery, Filter, HiddenRule, Listing, ParserStatus, U
 from app.db.session import Session
 from app.parsers import BaseParser, BlockedError, LayoutError, ListingData, ParserError
 from app.parsers.http import PoliteClient
-from app.services.access import approved_ids, is_private
 from app.services.matching import matches_filter, matches_hidden
 from app.services.subscription import delivery_delay, is_premium
 from app.utils import utcnow
@@ -137,9 +136,6 @@ async def _store_and_queue(source: str, new_items: list[ListingData]) -> int:
         users = (await s.scalars(
             select(User).where(User.is_blocked.is_(False), User.paused.is_(False), User.lang.is_not(None))
         )).all()
-        if is_private():
-            allowed = await approved_ids(s)
-            users = [u for u in users if u.id in allowed]
         if users and fresh:
             uids = [u.id for u in users]
             filters = (await s.scalars(

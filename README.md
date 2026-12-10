@@ -12,7 +12,6 @@ Telegram-бот, который присылает новые объявлени
 - Ночной режим (23:00–08:00 по Будапешту), пауза уведомлений, смена языка: /settings.
 - Монетизация выключена по умолчанию (`PAYMENTS_ENABLED=0`): всем доступно всё бесплатно, /subscription и /paysupport скрыты из меню. При `PAYMENTS_ENABLED=1`: пробный период 3 дня, затем Telegram Stars: неделя (разовый платёж) или месяц (подписка с автопродлением). Без подписки уведомления приходят с задержкой 2 часа и работает только 1 фильтр.
 - /links и кнопка «🔗» в фильтре дают ссылку на поиск alberlet.hu с ценой, комнатами и площадью из фильтра.
-- Приватный доступ (`ACCESS_MODE=private`, по умолчанию): ботом пользуются только админ, люди из `ALLOWED_USERS` и те, кого админ одобрил. Незнакомец получает «запрос отправлен», админу приходит сообщение с кнопками «✅ Allow / ❌ Deny». Команды админа: /users, /allow ID, /revoke ID. При первом запуске доступ автоматически получают все, кто уже пользовался ботом. `ACCESS_MODE=open` открывает бота всем.
 - Админ: /stats, /parsers, /broadcast, /refund; предупреждение админу, если парсер сломался или его заблокировали.
 
 ## Структура
@@ -62,7 +61,6 @@ tests/                 тесты парсеров на образцах HTML и
 | favorites | избранное | user_id, listing_id |
 | hidden_rules | «скрыть похожие» | user_id, district, rooms, area, price_huf, fingerprint |
 | payments | платежи Stars | user_id, plan, stars, charge_id (уникально), is_recurring, refunded, premium_until |
-| access | доступ в приватном режиме | user_id, status (pending/approved/denied), name, lang, decided_at |
 | parser_status | здоровье парсеров | source, last_success_at, last_run_at, last_count, last_new, last_error, consecutive_failures, alerted |
 
 Как это работает:
@@ -86,8 +84,6 @@ tests/                 тесты парсеров на образцах HTML и
 | ALBERLET_URLS | нет | страница поиска alberlet.hu |
 | SCRAPE_INTERVAL_MIN | нет | 5 |
 | PRICE_WEEK_STARS, PRICE_MONTH_STARS | нет | 75 и 250 |
-| ACCESS_MODE | нет | `private` (по умолчанию: только одобренные админом) или `open` (все) |
-| ALLOWED_USERS | нет | Telegram ID через запятую, которым доступ открыт всегда |
 | PAYMENTS_ENABLED | нет | `0` (всё бесплатно); `1` включает оплату Telegram Stars |
 | TRIAL_DAYS, FREE_DELAY_MIN | нет | 3 и 120 |
 
