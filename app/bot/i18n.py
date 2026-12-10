@@ -293,6 +293,56 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
     },
     "paysupport_sent": {"en": "✅ Sent to support.", "ru": "✅ Отправлено в поддержку."},
+    # ---- admin service messages (only the admin sees these)
+    "admin_parser_blocked": {
+        "en": (
+            "🛠 <b>Service message for the admin</b> (not a listing)\n\n"
+            "Source <b>{src}</b> blocks automated visitors (anti-bot protection), so no listings "
+            "come from it. Other sources keep working: {others}.\n"
+            "Last successful check: {last}.\n\n"
+            "To stop these messages, in Railway → Variables set:\n"
+            "<code>ENABLED_SOURCES={others}</code>\n"
+            "I'll write again if {src} starts working."
+        ),
+        "ru": (
+            "🛠 <b>Служебное сообщение для админа</b> (это не объявление)\n\n"
+            "Сайт <b>{src}</b> блокирует автоматические запросы (антибот-защита), поэтому объявлений "
+            "с него нет. Остальные источники работают: {others}.\n"
+            "Последняя успешная проверка: {last}.\n\n"
+            "Чтобы убрать это сообщение, в Railway → Variables задайте:\n"
+            "<code>ENABLED_SOURCES={others}</code>\n"
+            "Если {src} заработает, я напишу."
+        ),
+    },
+    "admin_parser_layout": {
+        "en": (
+            "🛠 <b>Service message for the admin</b> (not a listing)\n\n"
+            "Source <b>{src}</b> opened, but no listings could be read: the site layout has probably "
+            "changed and the parser needs an update. Last successful check: {last}."
+        ),
+        "ru": (
+            "🛠 <b>Служебное сообщение для админа</b> (это не объявление)\n\n"
+            "Сайт <b>{src}</b> открылся, но объявления прочитать не удалось: скорее всего, сайт "
+            "изменил вёрстку и парсер нужно обновить. Последняя успешная проверка: {last}."
+        ),
+    },
+    "admin_parser_error": {
+        "en": (
+            "🛠 <b>Service message for the admin</b> (not a listing)\n\n"
+            "Source <b>{src}</b> fails several times in a row (site unavailable or an error). "
+            "Last successful check: {last}."
+        ),
+        "ru": (
+            "🛠 <b>Служебное сообщение для админа</b> (это не объявление)\n\n"
+            "Сайт <b>{src}</b> несколько раз подряд не отвечает или выдаёт ошибку. "
+            "Последняя успешная проверка: {last}."
+        ),
+    },
+    "admin_parser_ok": {
+        "en": "✅ Source <b>{src}</b> works again ({n} listings found).",
+        "ru": "✅ Сайт <b>{src}</b> снова работает (найдено объявлений: {n}).",
+    },
+    "admin_never": {"en": "never", "ru": "ни разу"},
     "unknown": {"en": "Use /help to see the commands.", "ru": "Список команд: /help"},
 }
 

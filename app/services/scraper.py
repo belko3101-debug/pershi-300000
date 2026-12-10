@@ -11,6 +11,8 @@ from html import escape
 from aiogram import Bot
 from sqlalchemy import func, select
 
+from app.bot.i18n import t
+from app.bot.ui import fmt_dt
 from app.config import settings
 from app.db.models import Delivery, Filter, HiddenRule, Listing, ParserStatus, User
 from app.db.session import Session
@@ -181,7 +183,8 @@ async def _record_success(parser: BaseParser, count: int, new: int, bot: Bot | N
         st.alerted = False
         await s.commit()
     if was_alerted:
-        await notify_admin(bot, f"✅ Parser <b>{parser.display_name}</b> works again ({count} listings).")
+        lang = await _admin_lang()
+        await notify_admin(bot, t(lang, "admin_parser_ok", src=parser.display_name, n=count))
 
 
 async def _record_failure(parser: BaseParser, err: Exception, bot: Bot | None) -> None:
@@ -202,12 +205,24 @@ async def _record_failure(parser: BaseParser, err: Exception, bot: Bot | None) -
         last_ok = st.last_success_at
         await s.commit()
     if should_alert:
-        await notify_admin(
-            bot,
-            f"⚠️ Parser <b>{parser.display_name}</b> failed {settings.alert_after_failures}+ times in a row.\n"
-            f"Reason: {escape(kind)}\n<code>{escape(str(err)[:500])}</code>\n"
-            f"Last success: {last_ok or 'never'} UTC",
+        lang = await _admin_lang()
+        key = (
+            "admin_parser_blocked" if isinstance(err, BlockedError)
+            else "admin_parser_layout" if isinstance(err, LayoutError)
+            else "admin_parser_error"
         )
+        others = ", ".join(n for n in settings.enabled_sources if n != parser.name) or "-"
+        when = fmt_dt(last_ok, lang) if last_ok else t(lang, "admin_never")
+        text = t(lang, key, src=parser.display_name, last=when, name=parser.name, others=others)
+        if key == "admin_parser_error":
+            text += f"\n<code>{escape(str(err)[:300])}</code>"
+        await notify_admin(bot, text)
+
+
+async def _admin_lang() -> str:
+    async with Session() as s:
+        admin = await s.get(User, settings.admin_id) if settings.admin_id else None
+    return (admin.lang if admin and admin.lang else "en")
 
 
 async def notify_admin(bot: Bot | None, text: str) -> None:

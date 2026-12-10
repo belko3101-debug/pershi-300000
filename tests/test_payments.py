@@ -109,7 +109,7 @@ async def test_blocked_parser_alerts_admin(env, monkeypatch):
     assert not [c for c in sess.by_name("SendMessage") if c.chat_id == 1000]
     await run_source(p, bot)
     alerts = [c for c in sess.by_name("SendMessage") if c.chat_id == 1000]
-    assert len(alerts) == 1 and "anti-bot" in alerts[0].text
+    assert len(alerts) == 1 and "anti-bot" in alerts[0].text and "not a listing" in alerts[0].text and "http" not in alerts[0].text
     async with Session() as s:
         st = await s.get(ParserStatus, "ingatlan")
         assert st.consecutive_failures == 2 and st.last_success_at is None
