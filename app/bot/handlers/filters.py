@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.bot.i18n import t
 from app.bot.ui import (
     area_kb, confirm_delete_kb, currency_kb, districts_kb, filter_edit_kb, filter_text,
-    filters_list_kb, price_kb, rooms_kb,
+    filters_list_kb, links_text, price_kb, rooms_kb,
 )
 from app.config import settings
 from app.db.models import Delivery, Filter, User
@@ -58,6 +58,16 @@ async def cmd_filters(message: Message, user: User, lang: str, session: AsyncSes
 
 async def _show_editor(cq: CallbackQuery, f: Filter, lang: str) -> None:
     await cq.message.edit_text(filter_text(f, lang), reply_markup=filter_edit_kb(f, lang))
+
+
+@router.message(Command("links"))
+async def cmd_links(message: Message, user: User, lang: str, session: AsyncSession) -> None:
+    filters = [f for f in await _user_filters(session, user.id) if f.active]
+    if not filters:
+        await message.answer(t(lang, "links_no_filters"))
+        return
+    for f in filters:
+        await message.answer(links_text(f, lang), disable_web_page_preview=True)
 
 
 @router.callback_query(F.data == "f:new")
@@ -109,6 +119,10 @@ async def cb_filter(
             reply_markup=filters_list_kb(filters, lang),
         )
         await show_matching(cq.bot, session, user, f, lang, offset=0)
+        return
+    elif action == "links":
+        await cq.answer()
+        await cq.bot.send_message(user.id, links_text(f, lang), disable_web_page_preview=True)
         return
     elif action in ("show", "more"):
         await cq.answer()
@@ -196,6 +210,7 @@ async def show_matching(bot, session: AsyncSession, user: User, f: Filter, lang:
     total = len(items)
     if total == 0:
         await bot.send_message(user.id, t(lang, "no_current", name=escape(f.name)))
+        await bot.send_message(user.id, links_text(f, lang), disable_web_page_preview=True)
         return
     chunk = items[offset: offset + SHOW_PAGE]
     if offset == 0:

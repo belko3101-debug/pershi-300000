@@ -110,6 +110,7 @@ def filter_edit_kb(f: Filter, lang: str) -> InlineKeyboardMarkup:
         InlineKeyboardButton(text=t(lang, "btn_delete"), callback_data=f"f:del:{i}"),
     )
     kb.row(InlineKeyboardButton(text=t(lang, "btn_show_now"), callback_data=f"f:show:{i}"))
+    kb.row(InlineKeyboardButton(text=t(lang, "btn_links"), callback_data=f"f:links:{i}"))
     kb.row(InlineKeyboardButton(text=t(lang, "btn_done"), callback_data=f"f:done:{i}"))
     return kb.as_markup()
 
@@ -256,3 +257,20 @@ def settings_kb(user, lang: str) -> InlineKeyboardMarkup:
             text=t(lang, "btn_resume" if user.paused else "btn_pause"), callback_data="s:pause"
         )],
     ])
+
+
+def links_text(f: Filter, lang: str) -> str:
+    """Message with ready search links for a filter (plain URLs: clickable and easy to copy)."""
+    from app.services.search_links import search_links
+
+    lines = [t(lang, "links_title", name=escape(f.name)), ""]
+    for link in search_links(f):
+        where = link.label or (
+            ", ".join(f"{ROMAN_BY_NUM[d]}." for d in sorted(f.districts or []) if d in ROMAN_BY_NUM)
+            if link.site == "ingatlan.com" else ""
+        ) or t(lang, "links_whole_city")
+        lines.append(f"<b>{link.site}</b> · {where}")
+        lines.append(escape(link.url))
+        lines.append("")
+    lines.append(t(lang, "links_note"))
+    return "\n".join(lines)

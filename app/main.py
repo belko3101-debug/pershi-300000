@@ -22,12 +22,12 @@ log = logging.getLogger("budaflats")
 
 COMMANDS = {
     "en": [
-        ("filters", "Manage filters"), ("favorites", "Saved listings"),
+        ("filters", "Manage filters"), ("links", "Links to matching flats"), ("favorites", "Saved listings"),
         ("subscription", "Plan and payment"), ("settings", "Language, night mode, pause"),
         ("help", "Help"), ("paysupport", "Payment support"), ("start", "Restart"),
     ],
     "ru": [
-        ("filters", "Фильтры"), ("favorites", "Избранное"), ("subscription", "Подписка"),
+        ("filters", "Фильтры"), ("links", "Ссылки на квартиры"), ("favorites", "Избранное"), ("subscription", "Подписка"),
         ("settings", "Язык, ночной режим, пауза"), ("help", "Помощь"),
         ("paysupport", "Поддержка по оплате"), ("start", "Начать заново"),
     ],

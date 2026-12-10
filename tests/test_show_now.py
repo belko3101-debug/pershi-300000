@@ -80,7 +80,13 @@ async def test_no_current_listings(env):
         fid = (await s.execute(Filter.__table__.select())).first().id
     await dp.feed_update(bot, cb_update(U, f"f:dt:{fid}:7"))
     await dp.feed_update(bot, cb_update(U, f"f:show:{fid}"))
-    assert "No current listings" in sess.by_name("SendMessage")[-1].text
+    sent = sess.by_name("SendMessage")
+    assert "no collected listings" in sent[-2].text
+    assert "ingatlan.com/lista/kiado+lakas+vii-ker" in sent[-1].text
+    assert "ingatlan.jofogas.hu/budapest/vii-kerulet/lakas?st=u" in sent[-1].text
+
+    await dp.feed_update(bot, msg_update(U, "/links"))
+    assert "vii-kerulet" in sess.by_name("SendMessage")[-1].text
 
 
 class FakeClient:

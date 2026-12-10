@@ -33,6 +33,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "en": (
             "<b>BudaFlats Alert</b> — instant alerts about new rentals in Budapest.\n\n"
             "/filters — your saved filters\n"
+            "/links — links to matching flats on the sites\n"
             "/favorites — saved listings\n"
             "/subscription — plan and payment\n"
             "/settings — language, night mode, pause\n"
@@ -45,6 +46,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": (
             "<b>BudaFlats Alert</b> — мгновенные уведомления о новых квартирах в аренду в Будапеште.\n\n"
             "/filters — сохранённые фильтры\n"
+            "/links — ссылки на подходящие квартиры на сайтах\n"
             "/favorites — избранное\n"
             "/subscription — тариф и оплата\n"
             "/settings — язык, ночной режим, пауза\n"
@@ -137,12 +139,12 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "no_current": {
         "en": (
-            "No current listings match «{name}» yet. 🔔 I'll send new ones as soon as they appear.\n"
-            "Tip: widen districts, price or size to see more."
+            "I have no collected listings for «{name}» yet: the sites often block automatic checks. "
+            "The links below show matching flats right now. 🔔 New ones I manage to collect will be sent automatically."
         ),
         "ru": (
-            "Сейчас нет объявлений под фильтр «{name}». 🔔 Пришлю новые, как только появятся.\n"
-            "Совет: расширьте районы, цену или площадь, чтобы видеть больше."
+            "Собранных объявлений под фильтр «{name}» пока нет: сайты часто блокируют автоматическую проверку. "
+            "Ссылки ниже сразу покажут подходящие квартиры. 🔔 Новые, которые удастся собрать, пришлю сам."
         ),
     },
     "free_delay_note": {
@@ -151,6 +153,20 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "btn_more": {"en": "👀 Show {n} more", "ru": "👀 Показать ещё {n}"},
     "btn_show_now": {"en": "👀 Show matching listings", "ru": "👀 Показать подходящие"},
+    "btn_links": {"en": "🔗 Links to the sites", "ru": "🔗 Ссылки на сайты"},
+    "links_title": {
+        "en": "🔗 <b>Search links for «{name}»</b>\nTap a link: the site opens with your districts and price already set.",
+        "ru": "🔗 <b>Ссылки на поиск по фильтру «{name}»</b>\nНажмите на ссылку: сайт откроется с вашими районами и ценой.",
+    },
+    "links_whole_city": {"en": "all Budapest", "ru": "весь Будапешт"},
+    "links_note": {
+        "en": "Rooms, size, furniture and pets: set them on the site, or wait for alerts from me.",
+        "ru": "Комнаты, площадь, мебель и животных уточните на сайте или ждите уведомлений от меня.",
+    },
+    "links_no_filters": {
+        "en": "You have no filters yet. Create one in /filters, then use /links.",
+        "ru": "У вас пока нет фильтров. Создайте фильтр в /filters, потом нажмите /links.",
+    },
     # ---- listing card
     "card_price": {"en": "💰 <b>{huf} HUF</b> (~{eur} €) / month", "ru": "💰 <b>{huf} HUF</b> (~{eur} €) / мес."},
     "card_price_unknown": {"en": "💰 Price on request", "ru": "💰 Цена по запросу"},
@@ -297,20 +313,22 @@ TEXTS: dict[str, dict[str, str]] = {
     "admin_parser_blocked": {
         "en": (
             "🛠 <b>Service message for the admin</b> (not a listing)\n\n"
-            "Source <b>{src}</b> blocks automated visitors (anti-bot protection), so no listings "
-            "come from it. Other sources keep working: {others}.\n"
-            "Last successful check: {last}.\n\n"
-            "To stop these messages, in Railway → Variables set:\n"
-            "<code>ENABLED_SOURCES={others}</code>\n"
+            "Source <b>{src}</b> blocks automated visitors (anti-bot protection), so the bot cannot "
+            "collect listings from it. Last successful check: {last}.\n\n"
+            "Users still get working links: /links and the «🔗 Links to the sites» button open "
+            "{src} with their filter applied.\n"
+            "To stop checking {src}, in Railway → Variables list only the sources you want in "
+            "<code>ENABLED_SOURCES</code> (now also enabled: {others}).\n"
             "I'll write again if {src} starts working."
         ),
         "ru": (
             "🛠 <b>Служебное сообщение для админа</b> (это не объявление)\n\n"
-            "Сайт <b>{src}</b> блокирует автоматические запросы (антибот-защита), поэтому объявлений "
-            "с него нет. Остальные источники работают: {others}.\n"
-            "Последняя успешная проверка: {last}.\n\n"
-            "Чтобы убрать это сообщение, в Railway → Variables задайте:\n"
-            "<code>ENABLED_SOURCES={others}</code>\n"
+            "Сайт <b>{src}</b> блокирует автоматические запросы (антибот-защита), поэтому бот не может "
+            "собирать с него объявления. Последняя успешная проверка: {last}.\n\n"
+            "Пользователи всё равно получают рабочие ссылки: /links и кнопка «🔗 Ссылки на сайты» "
+            "открывают {src} с их фильтром.\n"
+            "Чтобы не проверять {src}, в Railway → Variables оставьте в "
+            "<code>ENABLED_SOURCES</code> только нужные источники (сейчас также включены: {others}).\n"
             "Если {src} заработает, я напишу."
         ),
     },
