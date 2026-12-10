@@ -238,16 +238,16 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "no_current": {
         "uk": (
-            "📭 Зібраних оголошень під фільтр «{name}» поки немає: сайти часто блокують автоматичну перевірку.\n"
-            "👇 Посилання нижче одразу покажуть підходящі квартири. 🔔 Нові, які вдасться зібрати, надішлю сам."
+            "ℹ️ <i>Окремі оголошення в чат я поки надіслати не можу: ingatlan.com і jofogas.hu "
+            "не пускають ботів. У вашому браузері посилання працюють, там видно всі квартири під фільтр.</i>"
         ),
         "en": (
-            "📭 I have no collected listings for «{name}» yet: the sites often block automatic checks.\n"
-            "👇 The links below show matching flats right now. 🔔 New ones I manage to collect will be sent automatically."
+            "ℹ️ <i>I can't send single listings to the chat yet: ingatlan.com and jofogas.hu don't let bots in. "
+            "The links work in your browser and show every flat that fits the filter.</i>"
         ),
         "ru": (
-            "📭 Собранных объявлений под фильтр «{name}» пока нет: сайты часто блокируют автоматическую проверку.\n"
-            "👇 Ссылки ниже сразу покажут подходящие квартиры. 🔔 Новые, которые удастся собрать, пришлю сам."
+            "ℹ️ <i>Отдельные объявления в чат я пока прислать не могу: ingatlan.com и jofogas.hu "
+            "не пускают ботов. В вашем браузере ссылки работают, там видны все квартиры под фильтр.</i>"
         ),
     },
     "free_delay_note": {
@@ -263,6 +263,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "en": "🔗 <b>Search for «{name}»</b>\n<i>Tap a link: the site opens with your districts and price already set.</i>",
         "ru": "🔗 <b>Поиск по фильтру «{name}»</b>\n<i>Нажмите на ссылку: сайт откроется с вашими районами и ценой.</i>",
     },
+    "btn_open_site": {"uk": "🏠 {site} · {where}", "en": "🏠 {site} · {where}", "ru": "🏠 {site} · {where}"},
     "links_whole_city": {"uk": "весь Будапешт", "en": "all Budapest", "ru": "весь Будапешт"},
     "links_note": {
         "uk": "💡 Кімнати, площу, меблі й тварин уточніть на сайті або чекайте сповіщень від мене.",
