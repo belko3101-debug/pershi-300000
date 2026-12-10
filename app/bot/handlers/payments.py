@@ -72,12 +72,18 @@ def subscription_kb(user: User, lang: str) -> InlineKeyboardMarkup:
 
 @router.message(Command("subscription"))
 async def cmd_subscription(message: Message, user: User, lang: str) -> None:
+    if not settings.payments_enabled:
+        await message.answer(t(lang, "sub_disabled", max=settings.premium_max_filters))
+        return
     await message.answer(subscription_text(user, lang), reply_markup=subscription_kb(user, lang))
 
 
 @router.callback_query(F.data.startswith("sub:"))
 async def cb_sub(cq: CallbackQuery, user: User, lang: str, bot: Bot, session: AsyncSession) -> None:
     action = cq.data.split(":")[1]
+    if not settings.payments_enabled and action in ("week", "month"):
+        await cq.answer(t(lang, "sub_disabled_short"), show_alert=True)
+        return
     desc = t(lang, "invoice_desc", max=settings.premium_max_filters)
     if action == "week":
         await bot.send_invoice(
@@ -120,7 +126,9 @@ async def cb_sub(cq: CallbackQuery, user: User, lang: str, bot: Bot, session: As
 
 @router.pre_checkout_query()
 async def pre_checkout(query: PreCheckoutQuery) -> None:
-    ok = query.invoice_payload in PLANS and query.currency == "XTR"
+    # With payments off, new purchases are refused; renewals of existing Stars
+    # subscriptions are charged by Telegram without a pre-checkout query.
+    ok = settings.payments_enabled and query.invoice_payload in PLANS and query.currency == "XTR"
     await query.answer(ok=ok, error_message=None if ok else "Unknown plan")
 
 

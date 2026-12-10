@@ -20,18 +20,33 @@ from app.scheduler import build_scheduler
 
 log = logging.getLogger("budaflats")
 
+# (command, description) per language; paid-only commands are shown only with PAYMENTS_ENABLED
 COMMANDS = {
+    "uk": [
+        ("links", "🔗 Посилання на квартири"), ("filters", "🔎 Фільтри"), ("favorites", "⭐ Збережене"),
+        ("settings", "⚙️ Мова, нічний режим, пауза"), ("help", "❓ Допомога"), ("start", "🔄 Почати заново"),
+    ],
     "en": [
-        ("filters", "Manage filters"), ("favorites", "Saved listings"),
-        ("subscription", "Plan and payment"), ("settings", "Language, night mode, pause"),
-        ("help", "Help"), ("paysupport", "Payment support"), ("start", "Restart"),
+        ("links", "🔗 Links to matching flats"), ("filters", "🔎 Filters"), ("favorites", "⭐ Saved listings"),
+        ("settings", "⚙️ Language, night mode, pause"), ("help", "❓ Help"), ("start", "🔄 Restart"),
     ],
     "ru": [
-        ("filters", "Фильтры"), ("favorites", "Избранное"), ("subscription", "Подписка"),
-        ("settings", "Язык, ночной режим, пауза"), ("help", "Помощь"),
-        ("paysupport", "Поддержка по оплате"), ("start", "Начать заново"),
+        ("links", "🔗 Ссылки на квартиры"), ("filters", "🔎 Фильтры"), ("favorites", "⭐ Избранное"),
+        ("settings", "⚙️ Язык, ночной режим, пауза"), ("help", "❓ Помощь"), ("start", "🔄 Начать заново"),
     ],
 }
+PAID_COMMANDS = {
+    "uk": [("subscription", "💎 Підписка"), ("paysupport", "💬 Питання щодо оплати")],
+    "en": [("subscription", "💎 Plan and payment"), ("paysupport", "💬 Payment support")],
+    "ru": [("subscription", "💎 Подписка"), ("paysupport", "💬 Вопросы по оплате")],
+}
+
+
+def commands_for(lang: str) -> list[tuple[str, str]]:
+    cmds = list(COMMANDS[lang])
+    if settings.payments_enabled:
+        cmds[-2:-2] = PAID_COMMANDS[lang]
+    return cmds
 
 
 def build_dispatcher() -> Dispatcher:
@@ -43,13 +58,13 @@ def build_dispatcher() -> Dispatcher:
 
 
 async def set_commands(bot: Bot) -> None:
-    for lang, cmds in COMMANDS.items():
+    for lang in COMMANDS:
         await bot.set_my_commands(
-            [BotCommand(command=c, description=d) for c, d in cmds],
+            [BotCommand(command=c, description=d) for c, d in commands_for(lang)],
             language_code=None if lang == "en" else lang,
         )
     if settings.admin_id:
-        admin_cmds = [BotCommand(command=c, description=d) for c, d in COMMANDS["en"]] + [
+        admin_cmds = [BotCommand(command=c, description=d) for c, d in commands_for("en")] + [
             BotCommand(command="stats", description="Admin: stats"),
             BotCommand(command="parsers", description="Admin: parser status"),
             BotCommand(command="broadcast", description="Admin: broadcast"),

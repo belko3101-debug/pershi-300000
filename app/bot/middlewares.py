@@ -11,6 +11,16 @@ from app.db.models import User
 from app.db.session import Session
 
 
+def guess_lang(code: str | None) -> str:
+    """Telegram app language -> bot language, used until the user picks one."""
+    code = (code or "").lower()
+    if code.startswith("uk"):
+        return "uk"
+    if code.startswith(("ru", "be", "kk")):
+        return "ru"
+    return "en"
+
+
 class DbUserMiddleware(BaseMiddleware):
     async def __call__(
         self,
@@ -32,7 +42,7 @@ class DbUserMiddleware(BaseMiddleware):
                     if user.is_blocked:  # they wrote to us again -> unblocked
                         user.is_blocked = False
                 data["user"] = user
-                data["lang"] = user.lang or ("ru" if (tg_user.language_code or "").startswith(("ru", "uk", "be", "kk")) else "en")
+                data["lang"] = user.lang or guess_lang(tg_user.language_code)
             result = await handler(event, data)
             await session.commit()
             return result

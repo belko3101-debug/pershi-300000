@@ -8,7 +8,7 @@ from aiogram.filters import Command, CommandStart
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.bot.i18n import t
+from app.bot.i18n import LANGS, t
 from app.bot.ui import lang_kb, settings_kb, settings_text
 from app.config import settings
 from app.db.models import User
@@ -29,7 +29,7 @@ async def cmd_start(message: Message, user: User, lang: str) -> None:
 @router.callback_query(F.data.startswith("lang:"))
 async def cb_lang(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
     parts = cq.data.split(":")
-    new_lang = parts[1] if parts[1] in ("en", "ru") else "en"
+    new_lang = parts[1] if parts[1] in LANGS else "en"
     onboarding = len(parts) > 2 and parts[2] == "onb"
     first_time = user.lang is None
     user.lang = new_lang
@@ -41,7 +41,9 @@ async def cb_lang(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
         kb = InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text=t(new_lang, "btn_create_filter"), callback_data="f:new")
         ]])
-        await cq.message.edit_text(t(new_lang, "welcome", days=settings.trial_days), reply_markup=kb)
+        extra = (t(new_lang, "welcome_trial", days=settings.trial_days) if settings.payments_enabled
+                 else t(new_lang, "welcome_free"))
+        await cq.message.edit_text(t(new_lang, "welcome", extra=extra), reply_markup=kb)
     elif onboarding:
         await cq.message.edit_text(t(new_lang, "welcome_back"))
     else:
@@ -50,9 +52,8 @@ async def cb_lang(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
 
 @router.message(Command("help"))
 async def cmd_help(message: Message, lang: str) -> None:
-    await message.answer(t(
-        lang, "help", interval=settings.scrape_interval_min, max_filters=settings.premium_max_filters
-    ))
+    plans = t(lang, "help_plans", max_filters=settings.premium_max_filters) if settings.payments_enabled else ""
+    await message.answer(t(lang, "help", interval=settings.scrape_interval_min, plans=plans))
 
 
 @router.message(Command("settings"))

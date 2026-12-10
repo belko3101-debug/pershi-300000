@@ -25,7 +25,9 @@ def has_paid_premium(user: User, now: datetime | None = None) -> bool:
 
 
 def is_premium(user: User, now: datetime | None = None) -> bool:
-    """Full features: active trial or paid premium."""
+    """Full features: payments are off (everything is free), active trial or paid premium."""
+    if not settings.payments_enabled:
+        return True
     return in_trial(user, now) or has_paid_premium(user, now)
 
 

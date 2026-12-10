@@ -57,7 +57,8 @@ async def test_matching_listings_shown_on_save(env):
     await dp.feed_update(bot, cb_update(U, btn.callback_data))
     assert len(sess.by_name("SendPhoto")) - n_before == 7
     assert "все текущие" in sess.by_name("SendMessage")[-1].text
-    assert sess.by_name("SendMessage")[-1].reply_markup is None
+    only = sess.by_name("SendMessage")[-1].reply_markup.inline_keyboard
+    assert [b.callback_data for row in only for b in row] == [f"f:links:{fid}"]
 
     # shown listings are recorded and never re-sent by the dispatcher
     async with Session() as s:
@@ -80,7 +81,13 @@ async def test_no_current_listings(env):
         fid = (await s.execute(Filter.__table__.select())).first().id
     await dp.feed_update(bot, cb_update(U, f"f:dt:{fid}:7"))
     await dp.feed_update(bot, cb_update(U, f"f:show:{fid}"))
-    assert "No current listings" in sess.by_name("SendMessage")[-1].text
+    sent = sess.by_name("SendMessage")
+    assert "no collected listings" in sent[-2].text
+    assert "ingatlan.com/lista/kiado+lakas+vii-ker" in sent[-1].text
+    assert "ingatlan.jofogas.hu/budapest/vii-kerulet/lakas?st=u" in sent[-1].text
+
+    await dp.feed_update(bot, msg_update(U, "/links"))
+    assert "vii-kerulet" in sess.by_name("SendMessage")[-1].text
 
 
 class FakeClient:

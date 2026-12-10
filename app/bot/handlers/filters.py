@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.bot.i18n import t
 from app.bot.ui import (
     area_kb, confirm_delete_kb, currency_kb, districts_kb, filter_edit_kb, filter_text,
-    filters_list_kb, price_kb, rooms_kb,
+    filters_list_kb, links_text, price_kb, rooms_kb,
 )
 from app.config import settings
 from app.db.models import Delivery, Filter, User
@@ -60,13 +60,24 @@ async def _show_editor(cq: CallbackQuery, f: Filter, lang: str) -> None:
     await cq.message.edit_text(filter_text(f, lang), reply_markup=filter_edit_kb(f, lang))
 
 
+@router.message(Command("links"))
+async def cmd_links(message: Message, user: User, lang: str, session: AsyncSession) -> None:
+    filters = [f for f in await _user_filters(session, user.id) if f.active]
+    if not filters:
+        await message.answer(t(lang, "links_no_filters"))
+        return
+    for f in filters:
+        await message.answer(links_text(f, lang), disable_web_page_preview=True)
+
+
 @router.callback_query(F.data == "f:new")
 async def cb_new(cq: CallbackQuery, user: User, lang: str, session: AsyncSession) -> None:
     count = await session.scalar(select(func.count()).select_from(Filter).where(Filter.user_id == user.id))
     limit = max_filters(user)
     if count >= limit:
         await cq.answer()
-        await cq.message.answer(t(lang, "filter_limit", n=limit, max=settings.premium_max_filters))
+        key = "filter_limit" if settings.payments_enabled and not is_premium(user) else "filter_limit_free"
+        await cq.message.answer(t(lang, key, n=limit, max=settings.premium_max_filters))
         return
     f = Filter(
         user_id=user.id, name=t(lang, "filter_default_name", n=count + 1), districts=[], rooms=[],
@@ -109,6 +120,10 @@ async def cb_filter(
             reply_markup=filters_list_kb(filters, lang),
         )
         await show_matching(cq.bot, session, user, f, lang, offset=0)
+        return
+    elif action == "links":
+        await cq.answer()
+        await cq.bot.send_message(user.id, links_text(f, lang), disable_web_page_preview=True)
         return
     elif action in ("show", "more"):
         await cq.answer()
@@ -196,6 +211,7 @@ async def show_matching(bot, session: AsyncSession, user: User, f: Filter, lang:
     total = len(items)
     if total == 0:
         await bot.send_message(user.id, t(lang, "no_current", name=escape(f.name)))
+        await bot.send_message(user.id, links_text(f, lang), disable_web_page_preview=True)
         return
     chunk = items[offset: offset + SHOW_PAGE]
     if offset == 0:
@@ -230,12 +246,14 @@ async def show_matching(bot, session: AsyncSession, user: User, f: Filter, lang:
     footer += t(lang, "showing_next_info") if shown < total else t(lang, "showing_all_done")
     if not is_premium(user):
         footer += "\n" + t(lang, "free_delay_note")
-    kb = None
+    rows = []
     if shown < total:
-        kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        rows.append([InlineKeyboardButton(
             text=t(lang, "btn_more", n=min(SHOW_PAGE, total - shown)),
             callback_data=f"f:more:{f.id}:{shown}",
-        )]])
+        )])
+    rows.append([InlineKeyboardButton(text=t(lang, "btn_links"), callback_data=f"f:links:{f.id}")])
+    kb = InlineKeyboardMarkup(inline_keyboard=rows)
     await bot.send_message(user.id, footer, reply_markup=kb)
 
 
