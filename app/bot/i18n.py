@@ -24,27 +24,27 @@ TEXTS: dict[str, dict[str, str]] = {
         "uk": (
             "🏡 <b>Вітаю в BudaFlats!</b>\n\n"
             "Я допомагаю знайти квартиру в оренду в Будапешті:\n"
-            "🔎 стежу за alberlet.hu і надсилаю кожну нову квартиру з фото\n"
-            "🔗 даю готові посилання на пошук з вашими районами й ціною\n"
-            "🔔 надсилаю нові оголошення, щойно їх побачу\n"
+            "🔎 кожні кілька хвилин переглядаю нові квартири на alberlet.hu\n"
+            "📸 надсилаю кожну, що підходить під ваш фільтр: фото, ціна, район\n"
+            "🔗 одне натискання — і ви на сторінці саме цієї квартири\n"
             "{extra}\n"
             "Почнімо з фільтра: райони, ціна, кімнати, площа 👇"
         ),
         "en": (
             "🏡 <b>Welcome to BudaFlats!</b>\n\n"
             "I help you find a rental flat in Budapest:\n"
-            "🔎 I watch alberlet.hu and send every new flat with photos\n"
-            "🔗 I give you ready search links with your districts and price\n"
-            "🔔 I send new listings as soon as I see them\n"
+            "🔎 every few minutes I look through new flats on alberlet.hu\n"
+            "📸 I send each one that fits your filter: photo, price, district\n"
+            "🔗 one tap takes you to that exact flat's page\n"
             "{extra}\n"
             "Let's start with a filter: districts, price, rooms, size 👇"
         ),
         "ru": (
             "🏡 <b>Добро пожаловать в BudaFlats!</b>\n\n"
             "Я помогаю найти квартиру в аренду в Будапеште:\n"
-            "🔎 слежу за alberlet.hu и присылаю каждую новую квартиру с фото\n"
-            "🔗 даю готовые ссылки на поиск с вашими районами и ценой\n"
-            "🔔 присылаю новые объявления, как только их вижу\n"
+            "🔎 каждые несколько минут просматриваю новые квартиры на alberlet.hu\n"
+            "📸 присылаю каждую, что подходит под ваш фильтр: фото, цена, район\n"
+            "🔗 одно нажатие — и вы на странице именно этой квартиры\n"
             "{extra}\n"
             "Начнём с фильтра: районы, цена, комнаты, площадь 👇"
         ),
@@ -83,33 +83,33 @@ TEXTS: dict[str, dict[str, str]] = {
     "help": {
         "uk": (
             "🏡 <b>BudaFlats</b> — пошук квартир в оренду в Будапешті\n\n"
-            "🔗 /links — посилання на підходящі квартири на сайтах\n"
+            "🔗 /links — пошук на alberlet.hu з вашим фільтром\n"
             "🔎 /filters — ваші фільтри\n"
             "⭐ /favorites — збережені оголошення\n"
             "⚙️ /settings — мова, нічний режим, пауза\n"
             "{plans}"
             "❓ /help — ця довідка\n\n"
-            "Оголошення беру з alberlet.hu, перевіряю кожні {interval} хв. ingatlan.com і jofogas.hu — через посилання /links."
+            "Оголошення беру з alberlet.hu, перевіряю кожні {interval} хв."
         ),
         "en": (
             "🏡 <b>BudaFlats</b> — rental flat search in Budapest\n\n"
-            "🔗 /links — links to matching flats on the sites\n"
+            "🔗 /links — alberlet.hu search with your filter\n"
             "🔎 /filters — your filters\n"
             "⭐ /favorites — saved listings\n"
             "⚙️ /settings — language, night mode, pause\n"
             "{plans}"
             "❓ /help — this message\n\n"
-            "Listings come from alberlet.hu, checked every {interval} min. ingatlan.com and jofogas.hu: via /links."
+            "Listings come from alberlet.hu, checked every {interval} min."
         ),
         "ru": (
             "🏡 <b>BudaFlats</b> — поиск квартир в аренду в Будапеште\n\n"
-            "🔗 /links — ссылки на подходящие квартиры на сайтах\n"
+            "🔗 /links — поиск на alberlet.hu с вашим фильтром\n"
             "🔎 /filters — ваши фильтры\n"
             "⭐ /favorites — избранное\n"
             "⚙️ /settings — язык, ночной режим, пауза\n"
             "{plans}"
             "❓ /help — эта справка\n\n"
-            "Объявления беру с alberlet.hu, проверка каждые {interval} мин. ingatlan.com и jofogas.hu — через ссылки /links."
+            "Объявления беру с alberlet.hu, проверка каждые {interval} мин."
         ),
     },
     "help_plans": {
@@ -238,16 +238,16 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "no_current": {
         "uk": (
-            "ℹ️ <i>Квартир під фільтр «{name}» серед зібраних поки немає. Щойно на alberlet.hu з'явиться "
-            "підходяща, надішлю її сюди. А поки що можна подивитися сайти за посиланнями вище.</i>"
+            "🔔 Під фільтр «{name}» зараз квартир немає. Щойно на alberlet.hu з'явиться підходяща, "
+            "надішлю її сюди з фото й посиланням."
         ),
         "en": (
-            "ℹ️ <i>None of the collected flats match «{name}» yet. As soon as a matching one appears on "
-            "alberlet.hu I'll send it here. Meanwhile you can browse the sites with the links above.</i>"
+            "🔔 No flats match «{name}» right now. As soon as a matching one appears on alberlet.hu, "
+            "I'll send it here with a photo and a link."
         ),
         "ru": (
-            "ℹ️ <i>Среди собранных квартир под фильтр «{name}» пока нет. Как только на alberlet.hu появится "
-            "подходящая, пришлю её сюда. А пока можно посмотреть сайты по ссылкам выше.</i>"
+            "🔔 Под фильтр «{name}» сейчас квартир нет. Как только на alberlet.hu появится подходящая, "
+            "пришлю её сюда с фото и ссылкой."
         ),
     },
     "free_delay_note": {
@@ -259,16 +259,16 @@ TEXTS: dict[str, dict[str, str]] = {
     "btn_show_now": {"uk": "👀 Показати підходящі", "en": "👀 Show matching listings", "ru": "👀 Показать подходящие"},
     "btn_links": {"uk": "🔗 Посилання на сайти", "en": "🔗 Links to the sites", "ru": "🔗 Ссылки на сайты"},
     "links_title": {
-        "uk": "🔗 <b>Пошук за фільтром «{name}»</b>\n<i>Натисніть посилання: сайт відкриється з вашими районами й ціною.</i>",
-        "en": "🔗 <b>Search for «{name}»</b>\n<i>Tap a link: the site opens with your districts and price already set.</i>",
-        "ru": "🔗 <b>Поиск по фильтру «{name}»</b>\n<i>Нажмите на ссылку: сайт откроется с вашими районами и ценой.</i>",
+        "uk": "🔗 <b>Пошук за фільтром «{name}»</b>\n<i>Сторінка alberlet.hu з вашою ціною, кімнатами й площею.</i>",
+        "en": "🔗 <b>Search for «{name}»</b>\n<i>alberlet.hu with your price, rooms and size already set.</i>",
+        "ru": "🔗 <b>Поиск по фильтру «{name}»</b>\n<i>Страница alberlet.hu с вашей ценой, комнатами и площадью.</i>",
     },
     "btn_open_site": {"uk": "🏠 {site} · {where}", "en": "🏠 {site} · {where}", "ru": "🏠 {site} · {where}"},
     "links_whole_city": {"uk": "весь Будапешт", "en": "all Budapest", "ru": "весь Будапешт"},
     "links_note": {
-        "uk": "💡 Кімнати, площу, меблі й тварин уточніть на сайті або чекайте сповіщень від мене.",
-        "en": "💡 Rooms, size, furniture and pets: set them on the site, or wait for alerts from me.",
-        "ru": "💡 Комнаты, площадь, мебель и животных уточните на сайте или ждите уведомлений от меня.",
+        "uk": "💡 Райони на сайті не задаються: їх враховую я, коли надсилаю квартири сюди.",
+        "en": "💡 Districts can't be set in the link: I apply them myself when I send flats here.",
+        "ru": "💡 Районы на сайте не задаются: их учитываю я, когда присылаю квартиры сюда.",
     },
     "links_no_filters": {
         "uk": "Фільтрів поки немає. Створіть фільтр у /filters, а потім натисніть /links.",
@@ -476,31 +476,16 @@ TEXTS: dict[str, dict[str, str]] = {
     # ---- admin service messages (only the admin sees these)
     "admin_parser_blocked": {
         "uk": _ADMIN["uk"] + (
-            "Сайт <b>{src}</b> блокує автоматичні запити (anti-bot захист), тому бот не може "
-            "збирати з нього оголошення. Остання успішна перевірка: {last}.\n\n"
-            "Користувачі все одно отримують робочі посилання: /links і кнопка «🔗 Посилання на сайти» "
-            "відкривають {src} з їхнім фільтром.\n"
-            "Щоб не перевіряти {src}, у Railway → Variables залиште в "
-            "<code>ENABLED_SOURCES</code> лише потрібні джерела (зараз також увімкнено: {others}).\n"
-            "Якщо {src} запрацює, я напишу."
+            "Сайт <b>{src}</b> блокує автоматичні запити (anti-bot захист), тому нових квартир з нього зараз немає. "
+            "Остання успішна перевірка: {last}. Якщо {src} запрацює, я напишу."
         ),
         "en": _ADMIN["en"] + (
-            "Source <b>{src}</b> blocks automated visitors (anti-bot protection), so the bot cannot "
-            "collect listings from it. Last successful check: {last}.\n\n"
-            "Users still get working links: /links and the «🔗 Links to the sites» button open "
-            "{src} with their filter applied.\n"
-            "To stop checking {src}, in Railway → Variables list only the sources you want in "
-            "<code>ENABLED_SOURCES</code> (now also enabled: {others}).\n"
-            "I'll write again if {src} starts working."
+            "Source <b>{src}</b> blocks automated visitors (anti-bot protection), so no new flats come from it now. "
+            "Last successful check: {last}. I'll write again if {src} starts working."
         ),
         "ru": _ADMIN["ru"] + (
-            "Сайт <b>{src}</b> блокирует автоматические запросы (anti-bot защита), поэтому бот не может "
-            "собирать с него объявления. Последняя успешная проверка: {last}.\n\n"
-            "Пользователи всё равно получают рабочие ссылки: /links и кнопка «🔗 Ссылки на сайты» "
-            "открывают {src} с их фильтром.\n"
-            "Чтобы не проверять {src}, в Railway → Variables оставьте в "
-            "<code>ENABLED_SOURCES</code> только нужные источники (сейчас также включены: {others}).\n"
-            "Если {src} заработает, я напишу."
+            "Сайт <b>{src}</b> блокирует автоматические запросы (anti-bot защита), поэтому новых квартир с него сейчас нет. "
+            "Последняя успешная проверка: {last}. Если {src} заработает, я напишу."
         ),
     },
     "admin_parser_layout": {

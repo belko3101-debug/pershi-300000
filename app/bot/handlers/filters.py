@@ -212,10 +212,7 @@ async def show_matching(bot, session: AsyncSession, user: User, f: Filter, lang:
     items = await matching_listings(session, f)
     total = len(items)
     if total == 0:
-        await bot.send_message(
-            user.id, links_text(f, lang) + "\n\n" + t(lang, "no_current", name=escape(f.name)),
-            reply_markup=links_kb(f, lang), disable_web_page_preview=True,
-        )
+        await bot.send_message(user.id, t(lang, "no_current", name=escape(f.name)))
         return
     chunk = items[offset: offset + SHOW_PAGE]
     if offset == 0:

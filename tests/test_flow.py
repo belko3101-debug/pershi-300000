@@ -25,7 +25,7 @@ async def env():
 
 
 def item(ext, **kw):
-    base = dict(source="ingatlan", external_id=ext, url=f"https://ingatlan.com/{ext}", title=f"Flat {ext}",
+    base = dict(source="alberlet", external_id=ext, url=f"https://www.alberlet.hu/kiado-alberlet/x_{ext}", title=f"Flat {ext}",
                 price_huf=300_000, district=13, rooms=2, area=55.0, photo_url="https://img/x.jpg")
     base.update(kw)
     return ListingData(**base)
@@ -63,9 +63,9 @@ async def test_full_flow(env):
         assert (f.area_min, f.area_max, f.furnished) == (40, None, None)
 
     # seeding run -> no deliveries
-    await _store_and_queue("ingatlan", [item("1000001")])
+    await _store_and_queue("alberlet", [item("1000001")])
     # new listings: one match, one wrong district, one too expensive
-    await _store_and_queue("ingatlan", [item("1000002"), item("1000003", district=5),
+    await _store_and_queue("alberlet", [item("1000002"), item("1000003", district=5),
                                         item("1000004", price_huf=900_000)])
     async with Session() as s:
         ds = (await s.execute(Delivery.__table__.select())).all()
@@ -75,7 +75,7 @@ async def test_full_flow(env):
     assert sent == 1
     photo = sess.by_name("SendPhoto")[-1]
     assert "300 000 Ft" in photo.caption and "XIII" in photo.caption
-    assert photo.reply_markup.inline_keyboard[0][0].url == "https://ingatlan.com/1000002"
+    assert photo.reply_markup.inline_keyboard[0][0].url == "https://www.alberlet.hu/kiado-alberlet/x_1000002"
 
     async with Session() as s:
         lid = (await s.execute(Listing.__table__.select().where(Listing.external_id == "1000002"))).first().id
@@ -86,7 +86,7 @@ async def test_full_flow(env):
         assert (await s.execute(HiddenRule.__table__.select())).first() is not None
 
     # a similar listing (same district/rooms, close price & area) is now hidden
-    await _store_and_queue("ingatlan", [item("1000005", price_huf=310_000, area=57)])
+    await _store_and_queue("alberlet", [item("1000005", price_huf=310_000, area=57)])
     assert await notifier.dispatch(bot) == 0
 
     await dp.feed_update(bot, msg_update(U, "/favorites"))
@@ -101,7 +101,7 @@ async def test_full_flow(env):
     assert "🔒" in sess.by_name("SendMessage")[-1].text
 
     # free user gets a 2h delay
-    await _store_and_queue("ingatlan", [item("1000006", district=13, price_huf=250_000, area=80)])
+    await _store_and_queue("alberlet", [item("1000006", district=13, price_huf=250_000, area=80)])
     assert await notifier.dispatch(bot) == 0
     async with Session() as s:
         d = (await s.execute(Delivery.__table__.select().where(Delivery.status == "pending"))).first()
