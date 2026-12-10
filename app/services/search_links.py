@@ -7,6 +7,7 @@ the filter applied always works for a person: one tap shows the matching flats.
 URL formats (taken from the sites' own search pages):
   ingatlan.com: /lista/kiado+lakas+havi-130-170-ezer-Ft+ii-ker+ix-ker   (price in thousand HUF)
                 /lista/kiado+lakas+budapest                             (no district chosen)
+  alberlet.hu:  /kiado-alberlet?ingatlan-tipus=lakas&megye=budapest&berleti-dij=200-300-ezer-ft&szoba=2-&meret=40-70-m2
   jofogas:      /budapest/ii-kerulet/lakas?st=u                         (one district per page)
                 /budapest/lakas?st=u                                    (whole city)
 Rooms, size, furniture and pets are not put into the links: the sites' parameters
@@ -22,6 +23,7 @@ from app.db.models import Filter
 from app.parsers.common import ROMAN_BY_NUM
 from app.services.currency import to_huf
 
+ALBERLET = "https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest"
 INGATLAN = "https://ingatlan.com/lista/"
 JOFOGAS = "https://ingatlan.jofogas.hu/budapest/"
 #: above this many districts one whole-city jofogas link is clearer than many links
@@ -72,7 +74,23 @@ def jofogas_urls(f: Filter) -> list[tuple[str, str]]:
     ]
 
 
+def alberlet_url(f: Filter) -> str:
+    """Price (thousand HUF), minimum rooms and size go into the URL; the site's
+    district parameter does not filter, so districts are left to the bot."""
+    parts = [ALBERLET]
+    if f.price_min is not None or f.price_max is not None:
+        lo = to_huf(f.price_min, f.currency) // 1000 if f.price_min is not None else ""
+        hi = math.ceil(to_huf(f.price_max, f.currency) / 1000) if f.price_max is not None else ""
+        parts.append(f"berleti-dij={lo}-{hi}-ezer-ft")
+    if f.rooms:
+        parts.append(f"szoba={min(f.rooms)}-")
+    if f.area_min is not None or f.area_max is not None:
+        parts.append(f"meret={f.area_min if f.area_min is not None else ''}-"
+                     f"{f.area_max if f.area_max is not None else ''}-m2")
+    return "&".join(parts)
+
+
 def search_links(f: Filter) -> list[SearchLink]:
-    out = [SearchLink("ingatlan.com", "", ingatlan_url(f))]
+    out = [SearchLink("alberlet.hu", "", alberlet_url(f)), SearchLink("ingatlan.com", "", ingatlan_url(f))]
     out += [SearchLink("jofogas.hu", label, url) for label, url in jofogas_urls(f)]
     return out

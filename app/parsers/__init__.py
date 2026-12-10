@@ -11,9 +11,11 @@ __all__ = [
 
 
 def _registry() -> dict[str, BaseParser]:
+    from app.parsers.alberlet import AlberletParser
     from app.parsers.jofogas import JofogasParser
 
     return {
+        "alberlet": AlberletParser(settings.alberlet_urls),
         "ingatlan": IngatlanParser(settings.ingatlan_urls),
         "jofogas": JofogasParser(settings.jofogas_urls),
         # "facebook": FacebookParser(...)  # future, see app/parsers/facebook.py

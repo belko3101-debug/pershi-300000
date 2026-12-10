@@ -82,7 +82,9 @@ async def test_no_current_listings(env):
     await dp.feed_update(bot, cb_update(U, f"f:dt:{fid}:7"))
     await dp.feed_update(bot, cb_update(U, f"f:show:{fid}"))
     sent = sess.by_name("SendMessage")
-    assert "no collected listings" in sent[-2].text
+    assert "none of the collected flats" in sent[-1].text.lower()
+    buttons = [b.url for row in sent[-1].reply_markup.inline_keyboard for b in row]
+    assert "https://ingatlan.com/lista/kiado+lakas+vii-ker" in buttons
     assert "ingatlan.com/lista/kiado+lakas+vii-ker" in sent[-1].text
     assert "ingatlan.jofogas.hu/budapest/vii-kerulet/lakas?st=u" in sent[-1].text
 

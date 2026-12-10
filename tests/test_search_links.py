@@ -36,4 +36,15 @@ def test_only_max_price_eur():
 def test_many_districts_one_jofogas_link():
     f = _f(districts=list(range(1, 10)))
     assert len(jofogas_urls(f)) == 1
-    assert len(search_links(f)) == 2
+    assert len(search_links(f)) == 3
+
+
+def test_alberlet_link():
+    from app.services.search_links import alberlet_url
+
+    f = _f(price_min=200_000, price_max=300_000, rooms=[3, 2], area_min=40, area_max=None)
+    assert alberlet_url(f) == (
+        "https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest"
+        "&berleti-dij=200-300-ezer-ft&szoba=2-&meret=40--m2"
+    )
+    assert alberlet_url(_f()).endswith("megye=budapest")

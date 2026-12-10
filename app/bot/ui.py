@@ -13,7 +13,7 @@ from app.parsers.common import ROMAN_BY_NUM
 from app.services.currency import huf_to_eur
 from app.utils import to_local
 
-SOURCE_NAMES = {"ingatlan": "ingatlan.com", "jofogas": "jofogas.hu"}
+SOURCE_NAMES = {"alberlet": "alberlet.hu", "ingatlan": "ingatlan.com", "jofogas": "jofogas.hu"}
 
 PRICE_PRESETS = {
     "EUR": [300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000, 2500],
@@ -270,12 +270,28 @@ def links_text(f: Filter, lang: str) -> str:
 
     lines = [t(lang, "links_title", name=escape(f.name)), ""]
     for link in search_links(f):
-        where = link.label or (
-            ", ".join(f"{ROMAN_BY_NUM[d]}." for d in sorted(f.districts or []) if d in ROMAN_BY_NUM)
-            if link.site == "ingatlan.com" else ""
-        ) or t(lang, "links_whole_city")
+        where = _link_place(link, f, lang)
         lines.append(f"<b>{link.site}</b> · {where}")
         lines.append(escape(link.url))
         lines.append("")
     lines.append(t(lang, "links_note"))
     return "\n".join(lines)
+
+
+def _link_place(link, f: Filter, lang: str) -> str:
+    return link.label or (
+        ", ".join(f"{ROMAN_BY_NUM[d]}." for d in sorted(f.districts or []) if d in ROMAN_BY_NUM)
+        if link.site == "ingatlan.com" else ""
+    ) or t(lang, "links_whole_city")
+
+
+def links_kb(f: Filter, lang: str) -> InlineKeyboardMarkup:
+    """One big button per search link: a tap opens the site in the browser."""
+    from app.services.search_links import search_links
+
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(
+            text=t(lang, "btn_open_site", site=link.site, where=_link_place(link, f, lang)), url=link.url
+        )]
+        for link in search_links(f)
+    ])
