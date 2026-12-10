@@ -81,21 +81,11 @@ class Settings:
     enrich_details: bool = field(default_factory=lambda: _bool("ENRICH_DETAILS", True))
     max_details_per_run: int = field(default_factory=lambda: _int("MAX_DETAILS_PER_RUN", 8))
     enabled_sources: list[str] = field(
-        default_factory=lambda: _list("ENABLED_SOURCES", ["alberlet", "ingatlan", "jofogas"])
+        default_factory=lambda: _list("ENABLED_SOURCES", ["alberlet"])
     )
     alberlet_urls: list[str] = field(
         default_factory=lambda: _list(
             "ALBERLET_URLS", ["https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest"]
-        )
-    )
-    ingatlan_urls: list[str] = field(
-        default_factory=lambda: _list(
-            "INGATLAN_URLS", ["https://ingatlan.com/lista/kiado+lakas+budapest"]
-        )
-    )
-    jofogas_urls: list[str] = field(
-        default_factory=lambda: _list(
-            "JOFOGAS_URLS", ["https://ingatlan.jofogas.hu/budapest/lakas?st=u"]
         )
     )
     # Pages per regular run (paging stops earlier once regular ads are reached)

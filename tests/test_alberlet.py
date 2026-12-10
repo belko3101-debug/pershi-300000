@@ -59,3 +59,16 @@ async def test_newest_first_after_seeding():
         await s.commit()
         shown = [l.external_id for l in await matching_listings(s, f)]
     assert shown == ["786495", "784353", "760453"]
+
+
+def test_old_enabled_sources_value_still_runs_alberlet():
+    from app.config import settings
+    from app.parsers import get_parsers
+
+    old = settings.enabled_sources
+    try:
+        for value in (["ingatlan", "jofogas"], ["ingatlan"], [], ["alberlet", "jofogas"]):
+            object.__setattr__(settings, "enabled_sources", value)
+            assert list(get_parsers()) == ["alberlet"]
+    finally:
+        object.__setattr__(settings, "enabled_sources", old)

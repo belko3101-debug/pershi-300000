@@ -1,7 +1,7 @@
 """alberlet.hu — rentals in Budapest.
 
-Unlike ingatlan.com and jofogas.hu this site answers ordinary requests (no
-anti-bot challenge) and its robots.txt allows crawling the search pages.
+The bot's only source: it answers ordinary requests (no anti-bot challenge)
+and its robots.txt allows crawling the search pages.
 
 Search:  https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest
 Pages:   .../kiado-alberlet?ingatlan-tipus=lakas&megye=budapest/page:2

@@ -7,7 +7,7 @@ import pytest
 from app.db.models import Base, ParserStatus, Payment, User
 from app.db.session import Session, engine, init_db
 from app.parsers.http import PoliteClient
-from app.parsers.ingatlan import IngatlanParser
+from app.parsers.alberlet import AlberletParser
 from app.services.expiry import check_expirations
 from app.services.scraper import run_source
 from app.utils import utcnow
@@ -104,12 +104,12 @@ async def test_blocked_parser_alerts_admin(env, monkeypatch):
         self._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
 
     monkeypatch.setattr(PoliteClient, "__init__", patched)
-    p = IngatlanParser(["https://ingatlan.com/lista/kiado+lakas+budapest"])
+    p = AlberletParser(["https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest"])
     await run_source(p, bot)
     assert not [c for c in sess.by_name("SendMessage") if c.chat_id == 1000]
     await run_source(p, bot)
     alerts = [c for c in sess.by_name("SendMessage") if c.chat_id == 1000]
     assert len(alerts) == 1 and "anti-bot" in alerts[0].text and "not a listing" in alerts[0].text and "http" not in alerts[0].text
     async with Session() as s:
-        st = await s.get(ParserStatus, "ingatlan")
+        st = await s.get(ParserStatus, "alberlet")
         assert st.consecutive_failures == 2 and st.last_success_at is None

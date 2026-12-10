@@ -1,3 +1,4 @@
+from pathlib import Path
 import json
 from datetime import timedelta
 
@@ -6,7 +7,7 @@ import pytest
 from app.db.models import Base, Delivery, Filter, Listing
 from app.db.session import Session, engine, init_db
 from app.parsers.base import ListingData
-from app.parsers.jofogas import JofogasParser
+from app.parsers.alberlet import AlberletParser
 from app.services import notifier
 from app.services.scraper import _store_and_queue
 from app.utils import utcnow
@@ -25,7 +26,7 @@ async def env():
 
 
 def item(ext, **kw):
-    base = dict(source="jofogas", external_id=ext, url=f"https://ingatlan.jofogas.hu/budapest/x_{ext}.htm",
+    base = dict(source="alberlet", external_id=ext, url=f"https://www.alberlet.hu/kiado-alberlet/x_{ext}",
                 title=f"Flat {ext}", price_huf=250_000 + int(ext[-2:]) * 1000, district=7, rooms=2,
                 area=40.0 + int(ext[-2:]), photo_url="https://img/x.jpg")
     base.update(kw)
@@ -35,7 +36,7 @@ def item(ext, **kw):
 async def test_matching_listings_shown_on_save(env):
     bot, sess, dp = env
     # 7 matching (district VII) + 3 not matching, already collected by the first run
-    await _store_and_queue("jofogas", [item(f"1000{i:02d}") for i in range(7)] +
+    await _store_and_queue("alberlet", [item(f"1000{i:02d}") for i in range(7)] +
                            [item(f"2000{i:02d}", district=11) for i in range(3)])
     await dp.feed_update(bot, msg_update(U, "/start"))
     await dp.feed_update(bot, cb_update(U, "lang:ru:onb"))
@@ -67,13 +68,13 @@ async def test_matching_listings_shown_on_save(env):
     assert await notifier.dispatch(bot) == 0
 
     # a brand-new listing still arrives as a normal alert
-    await _store_and_queue("jofogas", [item("300001", area=75.0, price_huf=330_000)])
+    await _store_and_queue("alberlet", [item("300001", area=75.0, price_huf=330_000)])
     assert await notifier.dispatch(bot) == 1
 
 
 async def test_no_current_listings(env):
     bot, sess, dp = env
-    await _store_and_queue("jofogas", [item("100001", district=11)])
+    await _store_and_queue("alberlet", [item("100001", district=11)])
     await dp.feed_update(bot, msg_update(U, "/start"))
     await dp.feed_update(bot, cb_update(U, "lang:en:onb"))
     await dp.feed_update(bot, cb_update(U, "f:new"))
@@ -82,46 +83,37 @@ async def test_no_current_listings(env):
     await dp.feed_update(bot, cb_update(U, f"f:dt:{fid}:7"))
     await dp.feed_update(bot, cb_update(U, f"f:show:{fid}"))
     sent = sess.by_name("SendMessage")
-    assert "none of the collected flats" in sent[-1].text.lower()
-    buttons = [b.url for row in sent[-1].reply_markup.inline_keyboard for b in row]
-    assert "https://ingatlan.com/lista/kiado+lakas+vii-ker" in buttons
-    assert "ingatlan.com/lista/kiado+lakas+vii-ker" in sent[-1].text
-    assert "ingatlan.jofogas.hu/budapest/vii-kerulet/lakas?st=u" in sent[-1].text
+    assert "No flats match" in sent[-1].text and "http" not in sent[-1].text
 
     await dp.feed_update(bot, msg_update(U, "/links"))
-    assert "vii-kerulet" in sess.by_name("SendMessage")[-1].text
+    links = sess.by_name("SendMessage")[-1]
+    assert [b.url for row in links.reply_markup.inline_keyboard for b in row] == [
+        "https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest"
+    ]
+
+
+FIX = Path(__file__).parent / "fixtures"
 
 
 class FakeClient:
-    def __init__(self, pages):
-        self.pages, self.urls = pages, []
+    """Serves the saved alberlet page for pages 1-3 and an empty page after that."""
+
+    def __init__(self):
+        self.urls = []
 
     async def get_html(self, url):
         self.urls.append(url)
-        page = int(url.split("o=")[1]) if "o=" in url else 1
-        ads = self.pages.get(page, [])
-        nd = {"props": {"pageProps": {"adList": {"ads": ads}}}}
-        return f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(nd)}</script>'
+        page = int(url.rsplit("page:", 1)[1]) if "page:" in url else 1
+        return (FIX / "alberlet_list.html").read_text() if page <= 3 else "<html></html>"
 
 
-def ad(i, paid):
-    return {"list_id": i, "url": f"/budapest/x_{i}.htm", "subject": "x", "price": {"value": 200000},
-            "type": {"value": "u"}, "paid_position": paid, "list_time": {"value": "1796900000"},
-            "parameters": [{"key": "size", "values": [{"value": "40", "label": "40 m²"}]}]}
+async def test_alberlet_reads_several_pages_each_run():
+    p = AlberletParser(["https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest"])
+    c = FakeClient()
+    items = await p.fetch_listings(c, max_pages=2)
+    assert len(c.urls) == 2 and c.urls[1].endswith("/page:2")  # never stops after page 1
+    assert len(items) == 3
 
-
-async def test_jofogas_pages_past_promoted_ads():
-    p = JofogasParser(["https://ingatlan.jofogas.hu/budapest/lakas?st=u"])
-    assert p.page_url(p.list_urls[0], 3) == "https://ingatlan.jofogas.hu/budapest/lakas?st=u&o=3"
-    pages = {1: [ad(i, True) for i in range(1, 37)],
-             2: [ad(i, True) for i in range(37, 70)] + [ad(70, False), ad(71, False)],
-             3: [ad(i, False) for i in range(72, 108)],
-             4: [ad(i, False) for i in range(108, 144)]}
-    c = FakeClient(pages)
-    items = await p.fetch_listings(c, max_pages=4)
-    assert len(c.urls) == 2  # stopped at the first page with regular ads
-    assert {"70", "71"} <= {i.external_id for i in items}
-
-    c = FakeClient(pages)
-    items = await p.fetch_listings(c, max_pages=8, seed=True)
-    assert len(c.urls) == 5 and len(items) == 143  # page 5 is empty -> stop
+    c = FakeClient()
+    await p.fetch_listings(c, max_pages=40, seed=True)
+    assert len(c.urls) == 4  # page 4 is empty -> stop

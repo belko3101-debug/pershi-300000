@@ -1,8 +1,8 @@
 """Live check of a parser against the real site, without the bot or the DB.
 
 Usage:
-    python -m app.check_parser ingatlan
-    python -m app.check_parser jofogas --details 2
+    python -m app.check_parser alberlet
+    python -m app.check_parser alberlet --details 2
 """
 from __future__ import annotations
 
