@@ -25,8 +25,8 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
     },
     "welcome_back": {
-        "en": "👋 Welcome back! Use /filters to manage your searches or /help for all commands.",
-        "ru": "👋 С возвращением! /filters — ваши фильтры, /help — все команды.",
+        "en": "👋 Welcome back! /links — links to matching flats, /filters — your searches, /help — all commands.",
+        "ru": "👋 С возвращением! /links — ссылки на подходящие квартиры, /filters — ваши фильтры, /help — все команды.",
     },
     "btn_create_filter": {"en": "➕ Create filter", "ru": "➕ Создать фильтр"},
     "help": {

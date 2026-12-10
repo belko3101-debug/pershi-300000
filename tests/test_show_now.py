@@ -57,7 +57,8 @@ async def test_matching_listings_shown_on_save(env):
     await dp.feed_update(bot, cb_update(U, btn.callback_data))
     assert len(sess.by_name("SendPhoto")) - n_before == 7
     assert "все текущие" in sess.by_name("SendMessage")[-1].text
-    assert sess.by_name("SendMessage")[-1].reply_markup is None
+    only = sess.by_name("SendMessage")[-1].reply_markup.inline_keyboard
+    assert [b.callback_data for row in only for b in row] == [f"f:links:{fid}"]
 
     # shown listings are recorded and never re-sent by the dispatcher
     async with Session() as s:

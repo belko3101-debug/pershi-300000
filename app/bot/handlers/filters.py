@@ -245,12 +245,14 @@ async def show_matching(bot, session: AsyncSession, user: User, f: Filter, lang:
     footer += t(lang, "showing_next_info") if shown < total else t(lang, "showing_all_done")
     if not is_premium(user):
         footer += "\n" + t(lang, "free_delay_note")
-    kb = None
+    rows = []
     if shown < total:
-        kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        rows.append([InlineKeyboardButton(
             text=t(lang, "btn_more", n=min(SHOW_PAGE, total - shown)),
             callback_data=f"f:more:{f.id}:{shown}",
-        )]])
+        )])
+    rows.append([InlineKeyboardButton(text=t(lang, "btn_links"), callback_data=f"f:links:{f.id}")])
+    kb = InlineKeyboardMarkup(inline_keyboard=rows)
     await bot.send_message(user.id, footer, reply_markup=kb)
 
 
