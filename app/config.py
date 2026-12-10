@@ -29,6 +29,35 @@ def _list(name: str, default: list[str]) -> list[str]:
     return [part.strip() for part in raw.split(",") if part.strip()]
 
 
+def _norm_key(k: str) -> str:
+    return "".join(ch for ch in k.upper() if ch.isalnum())
+
+
+def _env_loose(name: str) -> str:
+    """Exact name first, then a forgiving match (case, spaces, dashes, invisible chars)."""
+    val = os.getenv(name)
+    if val and val.strip():
+        return val
+    want = _norm_key(name)
+    for key, value in os.environ.items():
+        if _norm_key(key) == want and value.strip():
+            return value
+    return ""
+
+
+def _clean_token(raw: str) -> str:
+    v = raw.strip().strip('"').strip("'").strip()
+    if v.upper().startswith("BOT_TOKEN="):  # pasted "BOT_TOKEN=..." into the value field
+        v = v.split("=", 1)[1].strip()
+    return v
+
+
+def _admin_id() -> int:
+    raw = _env_loose("ADMIN_ID").strip().strip('"').strip("'")
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    return int(digits) if digits else 0
+
+
 def _database_url() -> str:
     url = os.getenv("DATABASE_URL", "").strip() or "sqlite+aiosqlite:///data/budaflats.db"
     # Railway / Heroku style URLs -> async driver
@@ -41,8 +70,8 @@ def _database_url() -> str:
 
 @dataclass(frozen=True)
 class Settings:
-    bot_token: str = field(default_factory=lambda: os.getenv("BOT_TOKEN", "").strip())
-    admin_id: int = field(default_factory=lambda: _int("ADMIN_ID", 0))
+    bot_token: str = field(default_factory=lambda: _clean_token(_env_loose("BOT_TOKEN")))
+    admin_id: int = field(default_factory=_admin_id)
     database_url: str = field(default_factory=_database_url)
 
     # Scraping

@@ -66,7 +66,14 @@ async def main() -> None:
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)
     if not settings.bot_token:
-        raise SystemExit("BOT_TOKEN is not set (see .env.example)")
+        import os
+        names = sorted(k for k in os.environ if not k.startswith(("RAILWAY_", "NIXPACKS_")))
+        print("BOT_TOKEN is not set (see .env.example)", flush=True)
+        print("Variables this service can see (names only): " + ", ".join(names), flush=True)
+        await asyncio.sleep(60)  # avoid a fast restart loop
+        raise SystemExit(1)
+    if ":" not in settings.bot_token:
+        log.error("BOT_TOKEN does not look like a token from @BotFather (expected 123456789:ABC...)")
     if not settings.admin_id:
         log.warning("ADMIN_ID is not set: admin commands and parser alerts are disabled")
 
