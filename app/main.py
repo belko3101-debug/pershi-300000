@@ -72,8 +72,21 @@ async def main() -> None:
         print("Variables this service can see (names only): " + ", ".join(names), flush=True)
         await asyncio.sleep(60)  # avoid a fast restart loop
         raise SystemExit(1)
-    if ":" not in settings.bot_token:
-        log.error("BOT_TOKEN does not look like a token from @BotFather (expected 123456789:ABC...)")
+    left, sep, right = settings.bot_token.partition(":")
+    if not (sep and left.isdigit() and right and not any(c.isspace() for c in settings.bot_token)):
+        # Describe the value's shape without revealing it
+        tok = settings.bot_token
+        print(
+            "BOT_TOKEN is not a valid token from @BotFather. Expected 123456789:ABC... "
+            f"Got: length={len(tok)}, has_colon={bool(sep)}, digits_before_colon={left.isdigit()} "
+            f"({len(left)} chars), has_spaces={any(c.isspace() for c in tok)}, "
+            f"starts_with_at={tok.startswith('@')}, ends_with_bot={tok.lower().endswith('bot')}, "
+            f"non_latin_chars={any(ord(c) > 127 for c in tok)}",
+            flush=True,
+        )
+        print("Fix: @BotFather -> /mybots -> your bot -> API Token, copy it into BOT_TOKEN.", flush=True)
+        await asyncio.sleep(60)
+        raise SystemExit(1)
     if not settings.admin_id:
         log.warning("ADMIN_ID is not set: admin commands and parser alerts are disabled")
 
