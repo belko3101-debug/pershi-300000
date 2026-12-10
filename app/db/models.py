@@ -47,6 +47,20 @@ class User(Base):
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False)  # user blocked the bot
 
 
+class Access(Base):
+    """Who may use the bot while ACCESS_MODE=private (a separate table, so no
+    migration of `users` is needed)."""
+
+    __tablename__ = "access"
+
+    user_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)  # Telegram user id
+    status: Mapped[str] = mapped_column(String(10), default="pending")  # pending | approved | denied
+    name: Mapped[str] = mapped_column(String(160), default="")
+    lang: Mapped[str | None] = mapped_column(String(2))  # language of their Telegram app, for replies
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
 class Filter(Base):
     __tablename__ = "filters"
 

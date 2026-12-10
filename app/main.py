@@ -16,6 +16,7 @@ from app.bot.handlers import admin, common, filters, listings, payments
 from app.bot.middlewares import DbUserMiddleware
 from app.config import settings
 from app.db.session import init_db
+from app.services.access import grandfather_existing_users
 from app.scheduler import build_scheduler
 
 log = logging.getLogger("budaflats")
@@ -68,6 +69,7 @@ async def set_commands(bot: Bot) -> None:
             BotCommand(command="stats", description="Admin: stats"),
             BotCommand(command="parsers", description="Admin: parser status"),
             BotCommand(command="broadcast", description="Admin: broadcast"),
+            BotCommand(command="users", description="Admin: who has access"),
         ]
         try:
             await bot.set_my_commands(admin_cmds, scope=BotCommandScopeChat(chat_id=settings.admin_id))
@@ -107,6 +109,7 @@ async def main() -> None:
         log.warning("ADMIN_ID is not set: admin commands and parser alerts are disabled")
 
     await init_db()
+    await grandfather_existing_users()
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     sched = None
     try:

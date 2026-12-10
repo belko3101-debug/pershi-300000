@@ -521,6 +521,66 @@ TEXTS: dict[str, dict[str, str]] = {
         "en": "✅ Source <b>{src}</b> works again ({n} listings found).",
         "ru": "✅ Сайт <b>{src}</b> снова работает (найдено объявлений: {n}).",
     },
+    # ---- private access
+    "access_requested": {
+        "uk": "🔒 <b>Це приватний бот.</b>\nЯ надіслав запит адміну. Щойно він дозволить доступ, я напишу вам тут.",
+        "en": "🔒 <b>This is a private bot.</b>\nI've sent a request to the admin. I'll message you here once access is granted.",
+        "ru": "🔒 <b>Это приватный бот.</b>\nЯ отправил запрос админу. Как только он откроет доступ, я напишу вам здесь.",
+    },
+    "access_pending": {
+        "uk": "⏳ Запит уже в адміна. Щойно він дозволить доступ, я напишу.",
+        "en": "⏳ Your request is with the admin. I'll message you once access is granted.",
+        "ru": "⏳ Запрос уже у админа. Как только он откроет доступ, я напишу.",
+    },
+    "access_denied": {
+        "uk": "🔒 На жаль, доступу до бота немає.",
+        "en": "🔒 Sorry, you don't have access to this bot.",
+        "ru": "🔒 К сожалению, доступа к боту нет.",
+    },
+    "access_granted": {
+        "uk": "✅ <b>Доступ відкрито!</b> Натисніть /start, щоб почати.",
+        "en": "✅ <b>Access granted!</b> Press /start to begin.",
+        "ru": "✅ <b>Доступ открыт!</b> Нажмите /start, чтобы начать.",
+    },
+    "access_revoked": {
+        "uk": "🔒 Доступ до бота закрито. Сповіщення більше не надходитимуть.",
+        "en": "🔒 Your access to the bot was removed. You won't get alerts any more.",
+        "ru": "🔒 Доступ к боту закрыт. Уведомления больше не будут приходить.",
+    },
+    "admin_access_request": {
+        "uk": "🙋 <b>Запит на доступ</b>\n{name}\nID: <code>{id}</code>",
+        "en": "🙋 <b>Access request</b>\n{name}\nID: <code>{id}</code>",
+        "ru": "🙋 <b>Запрос на доступ</b>\n{name}\nID: <code>{id}</code>",
+    },
+    "admin_access_done_ok": {
+        "uk": "✅ Доступ відкрито: {name} (<code>{id}</code>)",
+        "en": "✅ Access granted: {name} (<code>{id}</code>)",
+        "ru": "✅ Доступ открыт: {name} (<code>{id}</code>)",
+    },
+    "admin_access_done_no": {
+        "uk": "❌ Без доступу: {name} (<code>{id}</code>)",
+        "en": "❌ No access: {name} (<code>{id}</code>)",
+        "ru": "❌ Без доступа: {name} (<code>{id}</code>)",
+    },
+    "admin_access_usage": {
+        "uk": "Використання: /allow 123456789 або /revoke 123456789 (ID людини з /users)",
+        "en": "Usage: /allow 123456789 or /revoke 123456789 (the person's ID from /users)",
+        "ru": "Использование: /allow 123456789 или /revoke 123456789 (ID человека из /users)",
+    },
+    "admin_users_title": {"uk": "👥 <b>Доступ до бота</b> (приватний режим)", "en": "👥 <b>Bot access</b> (private mode)", "ru": "👥 <b>Доступ к боту</b> (приватный режим)"},
+    "admin_users_open": {
+        "uk": "👥 <b>Доступ до бота</b>: відкритий режим (ACCESS_MODE=open), бот доступний усім",
+        "en": "👥 <b>Bot access</b>: open mode (ACCESS_MODE=open), anyone can use the bot",
+        "ru": "👥 <b>Доступ к боту</b>: открытый режим (ACCESS_MODE=open), бот доступен всем",
+    },
+    "admin_users_approved": {"uk": "✅ Мають доступ ({n}):", "en": "✅ Have access ({n}):", "ru": "✅ Есть доступ ({n}):"},
+    "admin_users_pending": {"uk": "⏳ Чекають ({n}):", "en": "⏳ Waiting ({n}):", "ru": "⏳ Ждут ({n}):"},
+    "admin_users_denied": {"uk": "❌ Без доступу ({n}):", "en": "❌ No access ({n}):", "ru": "❌ Без доступа ({n}):"},
+    "admin_users_help": {
+        "uk": "Дати доступ: /allow ID · Забрати: /revoke ID",
+        "en": "Give access: /allow ID · Take away: /revoke ID",
+        "ru": "Дать доступ: /allow ID · Забрать: /revoke ID",
+    },
     "admin_never": {"uk": "жодного разу", "en": "never", "ru": "ни разу"},
     "unknown": {
         "uk": "🤔 Не зрозумів. Список команд: /help",

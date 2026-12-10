@@ -100,6 +100,15 @@ class Settings:
         default_factory=lambda: float(os.getenv("EUR_HUF_RATE", "395") or 395)
     )
 
+    # Access: "private" (default) = only people the admin approved; "open" = anyone.
+    access_mode: str = field(
+        default_factory=lambda: (os.getenv("ACCESS_MODE", "").strip().lower() or "private")
+    )
+    # Telegram ids that always have access, comma separated (besides ADMIN_ID)
+    allowed_users: list[int] = field(
+        default_factory=lambda: [int(x) for x in _list("ALLOWED_USERS", []) if x.isdigit()]
+    )
+
     # Monetization. Off by default: everyone gets full access for free and the
     # /subscription purchase flow is hidden. PAYMENTS_ENABLED=1 turns Telegram Stars back on.
     payments_enabled: bool = field(default_factory=lambda: _bool("PAYMENTS_ENABLED", False))

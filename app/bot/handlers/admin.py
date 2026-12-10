@@ -15,9 +15,12 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.db.models import Delivery, Filter, Listing, ParserStatus, Payment, User
+from app.db.models import Access, Delivery, Filter, Listing, ParserStatus, Payment, User
 from app.db.session import Session
+from app.bot.i18n import t
 from app.parsers import get_parsers
+from app.services.access import admin_lang, is_private
+from app.services.notifier import skip_pending
 from app.utils import utcnow
 
 log = logging.getLogger(__name__)
@@ -59,7 +62,8 @@ async def parsers_report(session: AsyncSession) -> str:
 async def cmd_admin(message: Message) -> None:
     await message.answer(
         "<b>Admin</b>\n/stats — users, subscriptions, listings, revenue\n/parsers — parser status\n"
-        "/broadcast — message to all users\n/refund &lt;user_id&gt; &lt;charge_id&gt; — refund Stars"
+        "/broadcast — message to all users\n/users — who has access\n/allow &lt;user_id&gt; — give access\n"
+        "/revoke &lt;user_id&gt; — take access away\n/refund &lt;user_id&gt; &lt;charge_id&gt; — refund Stars"
     )
 
 
@@ -194,3 +198,82 @@ async def cmd_refund(message: Message, command: CommandObject, bot: Bot, session
         user.star_sub_active = False
     await session.commit()
     await message.answer("Refunded, premium removed.")
+
+
+# ------------------------------------------------------------------ access (private mode)
+
+async def _set_access(session: AsyncSession, bot: Bot, uid: int, status: str) -> str:
+    """Returns the name stored for the user; tells the user about the decision."""
+    rec = await session.get(Access, uid)
+    if rec is None:
+        rec = Access(user_id=uid, name="")
+        session.add(rec)
+    changed = rec.status != status
+    rec.status, rec.decided_at = status, utcnow()
+    await session.commit()
+    if status != "approved":
+        await skip_pending(uid)
+    if changed:
+        user = await session.get(User, uid)
+        lang = (user.lang if user and user.lang else None) or rec.lang or "uk"
+        key = "access_granted" if status == "approved" else (
+            "access_revoked" if user and user.lang else "access_denied")
+        try:
+            await bot.send_message(uid, t(lang, key))
+        except Exception as e:
+            log.info("access message to %s failed: %r", uid, e)
+    return rec.name or str(uid)
+
+
+@router.callback_query(F.data.startswith("acc:"))
+async def cb_access(cq: CallbackQuery, bot: Bot, session: AsyncSession) -> None:
+    _, action, uid = cq.data.split(":")
+    status = "approved" if action == "ok" else "denied"
+    name = await _set_access(session, bot, int(uid), status)
+    lang = await admin_lang(session)
+    await cq.message.edit_text(t(lang, "admin_access_done_ok" if status == "approved" else "admin_access_done_no",
+                                 name=name, id=uid))
+    await cq.answer()
+
+
+def _uid_arg(command: CommandObject) -> int | None:
+    arg = (command.args or "").strip().lstrip("@")
+    return int(arg) if arg.isdigit() else None
+
+
+@router.message(Command("allow"))
+async def cmd_allow(message: Message, command: CommandObject, bot: Bot, session: AsyncSession) -> None:
+    uid = _uid_arg(command)
+    lang = await admin_lang(session)
+    if uid is None:
+        await message.answer(t(lang, "admin_access_usage"))
+        return
+    name = await _set_access(session, bot, uid, "approved")
+    await message.answer(t(lang, "admin_access_done_ok", name=name, id=uid))
+
+
+@router.message(Command("revoke"))
+async def cmd_revoke(message: Message, command: CommandObject, bot: Bot, session: AsyncSession) -> None:
+    uid = _uid_arg(command)
+    lang = await admin_lang(session)
+    if uid is None or uid == settings.admin_id:
+        await message.answer(t(lang, "admin_access_usage"))
+        return
+    name = await _set_access(session, bot, uid, "denied")
+    await message.answer(t(lang, "admin_access_done_no", name=name, id=uid))
+
+
+@router.message(Command("users"))
+async def cmd_users(message: Message, session: AsyncSession) -> None:
+    lang = await admin_lang(session)
+    rows = (await session.scalars(select(Access).order_by(Access.status, Access.created_at))).all()
+    title = {"approved": "admin_users_approved", "pending": "admin_users_pending", "denied": "admin_users_denied"}
+    lines = [t(lang, "admin_users_title" if is_private() else "admin_users_open")]
+    for status in ("approved", "pending", "denied"):
+        group = [r for r in rows if r.status == status]
+        if group:
+            lines.append("")
+            lines.append(t(lang, title[status], n=len(group)))
+            lines += [f"• {r.name or '—'} — <code>{r.user_id}</code>" for r in group]
+    lines += ["", t(lang, "admin_users_help")]
+    await message.answer("\n".join(lines))
