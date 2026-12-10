@@ -8,6 +8,7 @@ import sys
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiogram.exceptions import TelegramConflictError, TelegramUnauthorizedError
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import BotCommand, BotCommandScopeChat
 
@@ -92,17 +93,41 @@ async def main() -> None:
 
     await init_db()
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
-    dp = build_dispatcher()
-    await set_commands(bot)
-    sched = build_scheduler(bot)
-    sched.start()
-    log.info("BudaFlats Alert started; sources: %s", ", ".join(settings.enabled_sources))
+    sched = None
     try:
+        me = await bot.get_me()
+        log.info("Connected to Telegram as @%s", me.username)
+        dp = build_dispatcher()
+        await set_commands(bot)
+        sched = build_scheduler(bot)
+        sched.start()
+        log.info("BudaFlats Alert started; sources: %s", ", ".join(settings.enabled_sources))
         await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+    except TelegramUnauthorizedError:
+        print(
+            "STARTUP ERROR: Telegram rejected BOT_TOKEN (Unauthorized). The token is wrong or was "
+            "revoked. Get the current one: @BotFather -> /mybots -> your bot -> API Token.",
+            flush=True,
+        )
+        await asyncio.sleep(60)
+        raise SystemExit(1)
+    except TelegramConflictError:
+        print(
+            "STARTUP ERROR: another copy of this bot is already running with the same token "
+            "(second Railway service/replica or a copy on your computer). Keep only one.",
+            flush=True,
+        )
+        await asyncio.sleep(60)
+        raise SystemExit(1)
+    except Exception as e:
+        print(f"STARTUP ERROR: {type(e).__name__}: {e}", flush=True)
+        log.exception("startup failed")
+        await asyncio.sleep(60)
+        raise SystemExit(1)
     finally:
-        sched.shutdown(wait=False)
+        if sched is not None and sched.running:
+            sched.shutdown(wait=False)
         await bot.session.close()
-
 
 if __name__ == "__main__":
     asyncio.run(main())
