@@ -76,7 +76,8 @@ async def cb_new(cq: CallbackQuery, user: User, lang: str, session: AsyncSession
     limit = max_filters(user)
     if count >= limit:
         await cq.answer()
-        await cq.message.answer(t(lang, "filter_limit", n=limit, max=settings.premium_max_filters))
+        key = "filter_limit" if settings.payments_enabled and not is_premium(user) else "filter_limit_free"
+        await cq.message.answer(t(lang, key, n=limit, max=settings.premium_max_filters))
         return
     f = Filter(
         user_id=user.id, name=t(lang, "filter_default_name", n=count + 1), districts=[], rooms=[],

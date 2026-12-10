@@ -6,7 +6,7 @@ from html import escape
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.bot.i18n import t
+from app.bot.i18n import LANG_NAMES, LANGS, t
 from app.config import settings
 from app.db.models import Filter, Listing
 from app.parsers.common import ROMAN_BY_NUM
@@ -36,10 +36,9 @@ def fmt_dt(dt, lang: str) -> str:
 
 def lang_kb(onboarding: bool) -> InlineKeyboardMarkup:
     suffix = ":onb" if onboarding else ""
-    return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="🇬🇧 English", callback_data=f"lang:en{suffix}"),
-        InlineKeyboardButton(text="🇷🇺 Русский", callback_data=f"lang:ru{suffix}"),
-    ]])
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=LANG_NAMES[code], callback_data=f"lang:{code}{suffix}")] for code in LANGS
+    ])
 
 
 # ------------------------------------------------------------------ filters
@@ -191,28 +190,34 @@ def confirm_delete_kb(f: Filter, lang: str) -> InlineKeyboardMarkup:
 # ------------------------------------------------------------------ listing card
 
 def listing_caption(listing: Listing, lang: str, filter_name: str | None = None) -> str:
-    lines = [f"🏠 <b>{escape(listing.title[:150] or 'Apartment')}</b>", ""]
+    """Card: title, price, then the key facts on two short lines, then date and source."""
+    title = escape(listing.title[:150]) if listing.title else t(lang, "card_apartment")
+    lines = [f"🏠 <b>{title}</b>", ""]
     if listing.price_huf:
         lines.append(t(lang, "card_price", huf=fmt_int(listing.price_huf), eur=fmt_int(huf_to_eur(listing.price_huf))))
     else:
         lines.append(t(lang, "card_price_unknown"))
-    if listing.district:
-        lines.append(t(lang, "card_district", d=ROMAN_BY_NUM[listing.district]))
-    else:
-        lines.append(t(lang, "card_district_unknown"))
+
+    facts = [
+        t(lang, "card_district", d=ROMAN_BY_NUM[listing.district]) if listing.district
+        else t(lang, "card_district_unknown")
+    ]
     if listing.rooms is not None:
         r = str(listing.rooms) + (t(lang, "card_half", h=listing.half_rooms) if listing.half_rooms else "")
-        lines.append(t(lang, "card_rooms", r=r))
+        facts.append(t(lang, "card_rooms", r=r))
     if listing.area:
-        lines.append(t(lang, "card_area", a=fmt_int(listing.area)))
-    if listing.furnished is True:
-        lines.append(t(lang, "card_furnished"))
-    elif listing.furnished is False:
-        lines.append(t(lang, "card_unfurnished"))
-    if listing.pets is True:
-        lines.append(t(lang, "card_pets"))
-    elif listing.pets is False:
-        lines.append(t(lang, "card_no_pets"))
+        facts.append(t(lang, "card_area", a=fmt_int(listing.area)))
+    lines.append(" · ".join(facts))
+
+    extras = []
+    if listing.furnished is not None:
+        extras.append(t(lang, "card_furnished" if listing.furnished else "card_unfurnished"))
+    if listing.pets is not None:
+        extras.append(t(lang, "card_pets" if listing.pets else "card_no_pets"))
+    if extras:
+        lines.append(" · ".join(extras))
+
+    lines.append("")
     if listing.published_at:
         lines.append(t(lang, "card_published", dt=fmt_dt(listing.published_at, lang)))
     else:
@@ -221,7 +226,7 @@ def listing_caption(listing: Listing, lang: str, filter_name: str | None = None)
     if filter_name:
         lines.append(t(lang, "card_source", src=src, f=escape(filter_name)))
     else:
-        lines.append(f"🔗 {src}")
+        lines.append(f"🌐 {src}")
     return "\n".join(lines)
 
 
@@ -241,7 +246,7 @@ def listing_kb(listing: Listing, lang: str, is_fav: bool = False) -> InlineKeybo
 
 def settings_text(user, lang: str) -> str:
     return t(
-        lang, "settings_title",
+        lang, "settings_title", language=LANG_NAMES.get(lang, lang),
         night=t(lang, "on" if user.night_mode else "off"),
         pause=t(lang, "paused" if user.paused else "active"),
     )
@@ -249,7 +254,7 @@ def settings_text(user, lang: str) -> str:
 
 def settings_kb(user, lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=t(lang, "btn_lang"), callback_data="s:lang")],
+        [InlineKeyboardButton(text=t(lang, "btn_lang", language=LANG_NAMES.get(lang, lang)), callback_data="s:lang")],
         [InlineKeyboardButton(
             text=t(lang, "btn_night", v=t(lang, "on" if user.night_mode else "off")), callback_data="s:night"
         )],

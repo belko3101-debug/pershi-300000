@@ -74,7 +74,7 @@ async def test_full_flow(env):
     sent = await notifier.dispatch(bot)
     assert sent == 1
     photo = sess.by_name("SendPhoto")[-1]
-    assert "300 000 HUF" in photo.caption and "XIII" in photo.caption
+    assert "300 000 Ft" in photo.caption and "XIII" in photo.caption
     assert photo.reply_markup.inline_keyboard[0][0].url == "https://ingatlan.com/1000002"
 
     async with Session() as s:

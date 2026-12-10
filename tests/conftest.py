@@ -5,4 +5,6 @@ import sys
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///" + os.path.join(os.path.dirname(__file__), "..", "data", "test.db")
 os.environ["BOT_TOKEN"] = "123456:TEST"
 os.environ["ADMIN_ID"] = "1000"
+# Most tests cover the paid plans; tests/test_free_mode.py switches payments off
+os.environ["PAYMENTS_ENABLED"] = "1"
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))

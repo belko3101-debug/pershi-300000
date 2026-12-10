@@ -105,7 +105,9 @@ class Settings:
         default_factory=lambda: float(os.getenv("EUR_HUF_RATE", "395") or 395)
     )
 
-    # Monetization
+    # Monetization. Off by default: everyone gets full access for free and the
+    # /subscription purchase flow is hidden. PAYMENTS_ENABLED=1 turns Telegram Stars back on.
+    payments_enabled: bool = field(default_factory=lambda: _bool("PAYMENTS_ENABLED", False))
     trial_days: int = field(default_factory=lambda: _int("TRIAL_DAYS", 3))
     free_delay_min: int = field(default_factory=lambda: _int("FREE_DELAY_MIN", 120))
     free_max_filters: int = 1

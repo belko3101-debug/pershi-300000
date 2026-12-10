@@ -10,6 +10,7 @@ from sqlalchemy import and_, or_, select
 
 from app.bot.i18n import t
 from app.bot.ui import fmt_dt
+from app.config import settings
 from app.db.models import User
 from app.db.session import Session
 from app.utils import utcnow
@@ -27,6 +28,8 @@ async def _send(bot: Bot, uid: int, text: str) -> None:
 
 
 async def check_expirations(bot: Bot) -> None:
+    if not settings.payments_enabled:
+        return  # everything is free: no trial or premium endings to announce
     now = utcnow()
     async with Session() as s:
         users = (await s.scalars(select(User).where(
