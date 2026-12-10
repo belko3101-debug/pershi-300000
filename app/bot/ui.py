@@ -109,6 +109,7 @@ def filter_edit_kb(f: Filter, lang: str) -> InlineKeyboardMarkup:
         InlineKeyboardButton(text=t(lang, "btn_rename"), callback_data=f"f:ren:{i}"),
         InlineKeyboardButton(text=t(lang, "btn_delete"), callback_data=f"f:del:{i}"),
     )
+    kb.row(InlineKeyboardButton(text=t(lang, "btn_show_now"), callback_data=f"f:show:{i}"))
     kb.row(InlineKeyboardButton(text=t(lang, "btn_done"), callback_data=f"f:done:{i}"))
     return kb.as_markup()
 

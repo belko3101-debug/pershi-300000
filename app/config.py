@@ -93,6 +93,10 @@ class Settings:
             "JOFOGAS_URLS", ["https://ingatlan.jofogas.hu/budapest/lakas?st=u"]
         )
     )
+    # Pages per regular run (paging stops earlier once regular ads are reached)
+    max_pages_per_run: int = field(default_factory=lambda: _int("MAX_PAGES_PER_RUN", 4))
+    # Pages fetched on the very first run of a source, to have listings to show right away
+    seed_pages: int = field(default_factory=lambda: _int("SEED_PAGES", 8))
     # Consecutive failed runs before the admin is alerted
     alert_after_failures: int = field(default_factory=lambda: _int("ALERT_AFTER_FAILURES", 2))
 

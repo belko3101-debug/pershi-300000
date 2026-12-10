@@ -1,11 +1,15 @@
 """/filters — create and edit filters with inline buttons."""
 from __future__ import annotations
 
+import asyncio
+import logging
+from html import escape
+
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,10 +19,15 @@ from app.bot.ui import (
     filters_list_kb, price_kb, rooms_kb,
 )
 from app.config import settings
-from app.db.models import Filter, User
+from app.db.models import Delivery, Filter, User
+from app.services.catalog import matching_listings
+from app.services.notifier import send_listing
 from app.services.subscription import is_premium, max_filters
+from app.utils import utcnow
 
+log = logging.getLogger(__name__)
 router = Router(name="filters")
+SHOW_PAGE = 5
 
 
 class RenameFilter(StatesGroup):
@@ -99,6 +108,11 @@ async def cb_filter(
             filter_text(f, lang) + "\n\n" + t(lang, "filter_saved"),
             reply_markup=filters_list_kb(filters, lang),
         )
+        await show_matching(cq.bot, session, user, f, lang, offset=0)
+        return
+    elif action in ("show", "more"):
+        await cq.answer()
+        await show_matching(cq.bot, session, user, f, lang, offset=int(arg or 0))
         return
     # --- districts
     elif action == "d":
@@ -174,6 +188,55 @@ async def cb_filter(
         )
     await session.commit()
     await cq.answer()
+
+
+async def show_matching(bot, session: AsyncSession, user: User, f: Filter, lang: str, offset: int) -> None:
+    """Send listings already collected that match the filter, PAGE at a time."""
+    items = await matching_listings(session, f)
+    total = len(items)
+    if total == 0:
+        await bot.send_message(user.id, t(lang, "no_current", name=escape(f.name)))
+        return
+    chunk = items[offset: offset + SHOW_PAGE]
+    if offset == 0:
+        await bot.send_message(
+            user.id, t(lang, "showing_now", total=total, name=escape(f.name), n=len(chunk))
+        )
+    now = utcnow()
+    existing = {
+        d.listing_id: d for d in (await session.scalars(
+            select(Delivery).where(
+                Delivery.user_id == user.id, Delivery.listing_id.in_([l.id for l in chunk])
+            )
+        )).all()
+    }
+    for l in chunk:
+        try:
+            await send_listing(bot, user, l, f.name)
+        except Exception as e:  # one bad card must not stop the rest
+            log.info("show_matching: card %s failed: %r", l.id, e)
+            continue
+        d = existing.get(l.id)
+        if d is None:
+            session.add(Delivery(user_id=user.id, listing_id=l.id, filter_id=f.id,
+                                 status="sent", due_at=now, sent_at=now))
+        else:
+            d.status, d.sent_at = "sent", now
+        await asyncio.sleep(0.3)
+    await session.commit()
+
+    shown = offset + len(chunk)
+    footer = t(lang, "showing_more", shown=shown, total=total) + "\n"
+    footer += t(lang, "showing_next_info") if shown < total else t(lang, "showing_all_done")
+    if not is_premium(user):
+        footer += "\n" + t(lang, "free_delay_note")
+    kb = None
+    if shown < total:
+        kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+            text=t(lang, "btn_more", n=min(SHOW_PAGE, total - shown)),
+            callback_data=f"f:more:{f.id}:{shown}",
+        )]])
+    await bot.send_message(user.id, footer, reply_markup=kb)
 
 
 @router.message(RenameFilter.waiting_name, F.text)

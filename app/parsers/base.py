@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from datetime import datetime
 
 from app.parsers.http import PoliteClient
@@ -68,19 +69,43 @@ class BaseParser(ABC):
     def parse_detail(self, html: str, item: ListingData) -> None:
         """Optionally fill extra fields (furnished, pets, ...) from a detail page."""
 
-    async def fetch_listings(self, client: PoliteClient) -> list[ListingData]:
-        """Fetch all configured search pages and return the listings found.
+    #: query parameter used for result pages (page 2, 3, ...)
+    page_param: str = "page"
 
+    def page_url(self, base: str, page: int) -> str:
+        if page <= 1:
+            return base
+        parts = urlsplit(base)
+        query = [(k, v) for k, v in parse_qsl(parts.query) if k != self.page_param]
+        query.append((self.page_param, str(page)))
+        return urlunsplit(parts._replace(query=urlencode(query)))
+
+    def page_has_regular_ads(self, items: list[ListingData]) -> bool:
+        """True when this page already contains ordinary (non-promoted) listings,
+        i.e. the newest regular listings are covered and paging can stop."""
+        return True
+
+    async def fetch_listings(self, client: PoliteClient, max_pages: int = 1, seed: bool = False) -> list[ListingData]:
+        """Fetch the configured search pages and return the listings found.
+
+        Normal run: pages 1..N until a page with regular (non-promoted) ads is reached,
+        at most `max_pages`. Seed run (first start): up to `max_pages` pages.
         Raises BlockedError / LayoutError / ParserError on problems.
         """
         found: dict[str, ListingData] = {}
-        for url in self.list_urls:
-            html = await client.get_html(url)
-            items = self.parse_list(html, url)
-            if not items:
-                raise LayoutError(f"0 listings parsed from {url} ({len(html)} bytes of HTML)")
-            for it in items:
-                found.setdefault(it.external_id, it)
+        for base in self.list_urls:
+            for page in range(1, max(1, max_pages) + 1):
+                url = self.page_url(base, page)
+                html = await client.get_html(url)
+                items = self.parse_list(html, url)
+                if not items:
+                    if page == 1:
+                        raise LayoutError(f"0 listings parsed from {url} ({len(html)} bytes of HTML)")
+                    break  # ran out of pages
+                for it in items:
+                    found.setdefault(it.external_id, it)
+                if not seed and self.page_has_regular_ads(items):
+                    break
         return list(found.values())
 
     def needs_details(self, item: ListingData) -> bool:

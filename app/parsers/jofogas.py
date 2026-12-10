@@ -56,6 +56,12 @@ def jofogas_id(url: str) -> str | None:
 class JofogasParser(BaseParser):
     name = "jofogas"
     display_name = "jofogas.hu"
+    page_param = "o"
+
+    def page_has_regular_ads(self, items: list[ListingData]) -> bool:
+        # Pages 1-2 are usually all promoted ("paid_position") ads; regular new
+        # listings start after them, newest first.
+        return any(not it.extra.get("paid") for it in items)
 
     def parse_list(self, html: str, page_url: str) -> list[ListingData]:
         ads = _next_ads(html)
@@ -133,7 +139,8 @@ class JofogasParser(BaseParser):
             source=self.name, external_id=ext, url=url, title=title[:200], price_huf=price,
             district=district, rooms=rooms, half_rooms=halves, area=area, photo_url=photo,
             published_at=published, furnished=furnished, pets=pets,
-            extra={"street": street, "company": ad.get("company_name")},
+            extra={"street": street, "company": ad.get("company_name"),
+                   "paid": bool(ad.get("paid_position"))},
         )
 
     def _parse_html(self, html: str, page_url: str) -> list[ListingData]:

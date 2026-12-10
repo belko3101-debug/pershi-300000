@@ -119,6 +119,38 @@ TEXTS: dict[str, dict[str, str]] = {
         "en": "✅ Filter saved. New matching listings will be sent here.",
         "ru": "✅ Фильтр сохранён. Новые подходящие объявления будут приходить сюда.",
     },
+    "showing_now": {
+        "en": "🏠 <b>{total}</b> current listing(s) match «{name}». Here are the newest {n}:",
+        "ru": "🏠 Сейчас подходит объявлений: <b>{total}</b> (фильтр «{name}»). Вот самые свежие {n}:",
+    },
+    "showing_more": {
+        "en": "Shown {shown} of {total}.",
+        "ru": "Показано {shown} из {total}.",
+    },
+    "showing_all_done": {
+        "en": "That's all current listings. 🔔 New ones will be sent as soon as they appear.",
+        "ru": "Это все текущие объявления. 🔔 Новые пришлю, как только они появятся.",
+    },
+    "showing_next_info": {
+        "en": "🔔 New listings matching this filter will be sent automatically.",
+        "ru": "🔔 Новые объявления по этому фильтру буду присылать автоматически.",
+    },
+    "no_current": {
+        "en": (
+            "No current listings match «{name}» yet. 🔔 I'll send new ones as soon as they appear.\n"
+            "Tip: widen districts, price or size to see more."
+        ),
+        "ru": (
+            "Сейчас нет объявлений под фильтр «{name}». 🔔 Пришлю новые, как только появятся.\n"
+            "Совет: расширьте районы, цену или площадь, чтобы видеть больше."
+        ),
+    },
+    "free_delay_note": {
+        "en": "⏳ Free plan: new listings arrive with a 2-hour delay. Instant alerts: /subscription",
+        "ru": "⏳ Бесплатный тариф: новые объявления приходят с задержкой 2 часа. Мгновенно: /subscription",
+    },
+    "btn_more": {"en": "👀 Show {n} more", "ru": "👀 Показать ещё {n}"},
+    "btn_show_now": {"en": "👀 Show matching listings", "ru": "👀 Показать подходящие"},
     # ---- listing card
     "card_price": {"en": "💰 <b>{huf} HUF</b> (~{eur} €) / month", "ru": "💰 <b>{huf} HUF</b> (~{eur} €) / мес."},
     "card_price_unknown": {"en": "💰 Price on request", "ru": "💰 Цена по запросу"},

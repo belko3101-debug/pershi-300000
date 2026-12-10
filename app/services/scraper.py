@@ -50,7 +50,16 @@ async def run_source(parser: BaseParser, bot: Bot | None) -> int:
                 return 0
     try:
         async with PoliteClient() as client:
-            items = await parser.fetch_listings(client)
+            async with Session() as s:
+                seeded = await s.scalar(
+                    select(func.count()).select_from(Listing).where(Listing.source == parser.name)
+                )
+            seed = not seeded
+            items = await parser.fetch_listings(
+                client,
+                max_pages=settings.seed_pages if seed else settings.max_pages_per_run,
+                seed=seed,
+            )
             new_items = await _filter_new(parser.name, items)
             if settings.enrich_details:
                 todo = [i for i in new_items if parser.needs_details(i)]
