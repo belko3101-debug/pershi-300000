@@ -13,7 +13,7 @@ from app.parsers.common import ROMAN_BY_NUM
 from app.services.currency import huf_to_eur
 from app.utils import to_local
 
-SOURCE_NAMES = {"ingatlan": "ingatlan.com", "jofogas": "jofogas.hu"}
+SOURCE_NAMES = {"alberlet": "alberlet.hu", "ingatlan": "ingatlan.com", "jofogas": "jofogas.hu"}
 
 PRICE_PRESETS = {
     "EUR": [300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000, 2500],

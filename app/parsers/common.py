@@ -119,6 +119,7 @@ _ROOMS_LABEL = re.compile(
     r"(?:szobák(?: száma)?|szobaszám)\s*:?\s*(\d{1,2})(?:\s*\+\s*(\d{1,2})\s*fél)?",
     re.IGNORECASE,
 )
+_HALF_AFTER = re.compile(r"\s*\+\s*(\d{1,2})\s*fél\s*szob", re.IGNORECASE)
 _HALF_ONLY = re.compile(r"(\d{1,2})\s*fél\s*szob", re.IGNORECASE)
 _AREA = re.compile(r"(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:m²|m2|nm|négyzetméter)(?!\s*telek)", re.IGNORECASE)
 
@@ -129,6 +130,9 @@ def parse_rooms(text: str) -> tuple[int | None, int]:
     if m:
         rooms = int(m.group(1))
         halves = int(m.group(2)) if m.group(2) else 0
+        if not halves:  # "1 szoba + 1 félszoba"
+            h = _HALF_AFTER.match(text, m.end())
+            halves = int(h.group(1)) if h else 0
         if 0 <= rooms <= 20:
             return rooms, halves
     m = _HALF_ONLY.search(text)
@@ -220,9 +224,13 @@ def parse_pets(text: str) -> bool | None:
         if v in {"nem hozható", "nem megengedett", "nem"}:
             return False
         return None
-    if re.search(r"állat nélkül|kisállat nem|háziállat nem|no pets|állattartás nem", t):
+    if re.search(r"állat nélkül|kisállat nem|háziállat nem|no pets|állattartás nem", t) or re.search(
+        r"(?:kis|házi)?állat[^.!\n\-–;]{0,40}nem (?:hozható|jöhet|lehet|megengedett)", t
+    ):
         return False
-    if re.search(r"kisállat(?:tal)? (?:is )?hozható|állatbarát|pet friendly|pets allowed", t):
+    if re.search(r"kisállat(?:tal)? (?:is )?hozható|állatbarát|pet friendly|pets allowed", t) or re.search(
+        r"(?:kis|házi)állat[^.!\n\-–;]{0,40}(?:hozható|jöhet|megengedett)", t
+    ):
         return True
     return None
 

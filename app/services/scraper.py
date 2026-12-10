@@ -59,7 +59,8 @@ async def run_source(parser: BaseParser, bot: Bot | None) -> int:
             seed = not seeded
             items = await parser.fetch_listings(
                 client,
-                max_pages=settings.seed_pages if seed else settings.max_pages_per_run,
+                max_pages=(max(settings.seed_pages, getattr(parser, "seed_pages", 0)) if seed
+                           else settings.max_pages_per_run),
                 seed=seed,
             )
             new_items = await _filter_new(parser.name, items)
@@ -109,7 +110,9 @@ async def _store_and_queue(source: str, new_items: list[ListingData]) -> int:
         seeded = await s.scalar(select(func.count()).select_from(Listing).where(Listing.source == source))
         first_run = not seeded
 
-        listings = [_to_model(d) for d in new_items]
+        # Sites list the newest first: store them last so they get the latest
+        # first_seen_at and come first in "show matching" (newest first).
+        listings = [_to_model(d) for d in reversed(new_items)]
         s.add_all(listings)
         await s.flush()
         if first_run:

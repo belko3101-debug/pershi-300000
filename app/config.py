@@ -81,7 +81,12 @@ class Settings:
     enrich_details: bool = field(default_factory=lambda: _bool("ENRICH_DETAILS", True))
     max_details_per_run: int = field(default_factory=lambda: _int("MAX_DETAILS_PER_RUN", 8))
     enabled_sources: list[str] = field(
-        default_factory=lambda: _list("ENABLED_SOURCES", ["ingatlan", "jofogas"])
+        default_factory=lambda: _list("ENABLED_SOURCES", ["alberlet", "ingatlan", "jofogas"])
+    )
+    alberlet_urls: list[str] = field(
+        default_factory=lambda: _list(
+            "ALBERLET_URLS", ["https://www.alberlet.hu/kiado-alberlet?ingatlan-tipus=lakas&megye=budapest"]
+        )
     )
     ingatlan_urls: list[str] = field(
         default_factory=lambda: _list(

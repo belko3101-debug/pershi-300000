@@ -213,7 +213,7 @@ async def show_matching(bot, session: AsyncSession, user: User, f: Filter, lang:
     total = len(items)
     if total == 0:
         await bot.send_message(
-            user.id, links_text(f, lang) + "\n\n" + t(lang, "no_current"),
+            user.id, links_text(f, lang) + "\n\n" + t(lang, "no_current", name=escape(f.name)),
             reply_markup=links_kb(f, lang), disable_web_page_preview=True,
         )
         return

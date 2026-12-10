@@ -24,7 +24,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "uk": (
             "🏡 <b>Вітаю в BudaFlats!</b>\n\n"
             "Я допомагаю знайти квартиру в оренду в Будапешті:\n"
-            "🔎 збираю оголошення з ingatlan.com і jofogas.hu\n"
+            "🔎 стежу за alberlet.hu і надсилаю кожну нову квартиру з фото\n"
             "🔗 даю готові посилання на пошук з вашими районами й ціною\n"
             "🔔 надсилаю нові оголошення, щойно їх побачу\n"
             "{extra}\n"
@@ -33,7 +33,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "en": (
             "🏡 <b>Welcome to BudaFlats!</b>\n\n"
             "I help you find a rental flat in Budapest:\n"
-            "🔎 I collect listings from ingatlan.com and jofogas.hu\n"
+            "🔎 I watch alberlet.hu and send every new flat with photos\n"
             "🔗 I give you ready search links with your districts and price\n"
             "🔔 I send new listings as soon as I see them\n"
             "{extra}\n"
@@ -42,7 +42,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": (
             "🏡 <b>Добро пожаловать в BudaFlats!</b>\n\n"
             "Я помогаю найти квартиру в аренду в Будапеште:\n"
-            "🔎 собираю объявления с ingatlan.com и jofogas.hu\n"
+            "🔎 слежу за alberlet.hu и присылаю каждую новую квартиру с фото\n"
             "🔗 даю готовые ссылки на поиск с вашими районами и ценой\n"
             "🔔 присылаю новые объявления, как только их вижу\n"
             "{extra}\n"
@@ -89,7 +89,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "⚙️ /settings — мова, нічний режим, пауза\n"
             "{plans}"
             "❓ /help — ця довідка\n\n"
-            "Джерела: ingatlan.com, jofogas.hu. Перевіряю кожні {interval} хв."
+            "Оголошення беру з alberlet.hu, перевіряю кожні {interval} хв. ingatlan.com і jofogas.hu — через посилання /links."
         ),
         "en": (
             "🏡 <b>BudaFlats</b> — rental flat search in Budapest\n\n"
@@ -99,7 +99,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "⚙️ /settings — language, night mode, pause\n"
             "{plans}"
             "❓ /help — this message\n\n"
-            "Sources: ingatlan.com, jofogas.hu. Checked every {interval} min."
+            "Listings come from alberlet.hu, checked every {interval} min. ingatlan.com and jofogas.hu: via /links."
         ),
         "ru": (
             "🏡 <b>BudaFlats</b> — поиск квартир в аренду в Будапеште\n\n"
@@ -109,7 +109,7 @@ TEXTS: dict[str, dict[str, str]] = {
             "⚙️ /settings — язык, ночной режим, пауза\n"
             "{plans}"
             "❓ /help — эта справка\n\n"
-            "Источники: ingatlan.com, jofogas.hu. Проверка каждые {interval} мин."
+            "Объявления беру с alberlet.hu, проверка каждые {interval} мин. ingatlan.com и jofogas.hu — через ссылки /links."
         ),
     },
     "help_plans": {
@@ -238,16 +238,16 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "no_current": {
         "uk": (
-            "ℹ️ <i>Окремі оголошення в чат я поки надіслати не можу: ingatlan.com і jofogas.hu "
-            "не пускають ботів. У вашому браузері посилання працюють, там видно всі квартири під фільтр.</i>"
+            "ℹ️ <i>Квартир під фільтр «{name}» серед зібраних поки немає. Щойно на alberlet.hu з'явиться "
+            "підходяща, надішлю її сюди. А поки що можна подивитися сайти за посиланнями вище.</i>"
         ),
         "en": (
-            "ℹ️ <i>I can't send single listings to the chat yet: ingatlan.com and jofogas.hu don't let bots in. "
-            "The links work in your browser and show every flat that fits the filter.</i>"
+            "ℹ️ <i>None of the collected flats match «{name}» yet. As soon as a matching one appears on "
+            "alberlet.hu I'll send it here. Meanwhile you can browse the sites with the links above.</i>"
         ),
         "ru": (
-            "ℹ️ <i>Отдельные объявления в чат я пока прислать не могу: ingatlan.com и jofogas.hu "
-            "не пускают ботов. В вашем браузере ссылки работают, там видны все квартиры под фильтр.</i>"
+            "ℹ️ <i>Среди собранных квартир под фильтр «{name}» пока нет. Как только на alberlet.hu появится "
+            "подходящая, пришлю её сюда. А пока можно посмотреть сайты по ссылкам выше.</i>"
         ),
     },
     "free_delay_note": {
