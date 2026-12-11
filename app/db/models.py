@@ -33,7 +33,7 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)  # Telegram user id
     username: Mapped[str | None] = mapped_column(String(64))
-    lang: Mapped[str | None] = mapped_column(String(2))  # 'en' | 'ru'; None until chosen
+    lang: Mapped[str | None] = mapped_column(String(2))  # 'uk' | 'en' | 'hu'; None until chosen
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     trial_until: Mapped[datetime | None] = mapped_column(DateTime)
     premium_until: Mapped[datetime | None] = mapped_column(DateTime)
@@ -45,6 +45,8 @@ class User(Base):
     night_mode: Mapped[bool] = mapped_column(Boolean, default=False)
     paused: Mapped[bool] = mapped_column(Boolean, default=False)
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False)  # user blocked the bot
+    # When to send the next "come back" reminder; pushed forward on every action of the user
+    next_nudge_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class Filter(Base):

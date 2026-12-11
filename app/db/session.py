@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 
-from sqlalchemy import event
+from sqlalchemy import event, inspect, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config import settings
@@ -34,7 +34,22 @@ if _is_sqlite:
 Session = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
 
 
+# Columns added after the first release: (table, column, SQL type). create_all does not add
+# columns to existing tables, so they are added here on start.
+_ADDED_COLUMNS = [("users", "next_nudge_at", "TIMESTAMP")]
+
+
+def _add_missing_columns(conn) -> None:
+    insp = inspect(conn)
+    for table, column, sql_type in _ADDED_COLUMNS:
+        if column not in {c["name"] for c in insp.get_columns(table)}:
+            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))
+
+
 async def init_db() -> None:
     # For MVP we create tables on start. For schema changes later add Alembic.
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_add_missing_columns)
+        # Russian was removed from the bot: Russian-speaking users get Ukrainian
+        await conn.execute(text("UPDATE users SET lang = 'uk' WHERE lang = 'ru'"))

@@ -15,6 +15,7 @@ from app.parsers import get_parsers
 from app.services import currency
 from app.services.expiry import check_expirations
 from app.services.notifier import dispatch
+from app.services.nudge import send_nudges
 from app.services.scraper import run_source
 from app.utils import utcnow
 
@@ -47,6 +48,8 @@ def build_scheduler(bot: Bot) -> AsyncIOScheduler:
                   max_instances=1, coalesce=True)
     sched.add_job(currency.refresh_rate, "interval", id="rate", hours=6, next_run_time=now)
     sched.add_job(check_expirations, "interval", args=[bot], id="expiry", minutes=10,
+                  max_instances=1, coalesce=True)
+    sched.add_job(send_nudges, "interval", args=[bot], id="nudge", minutes=10,
                   max_instances=1, coalesce=True)
     sched.add_job(cleanup, "interval", id="cleanup", hours=24)
     return sched

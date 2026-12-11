@@ -110,6 +110,12 @@ class Settings:
     price_week_stars: int = field(default_factory=lambda: _int("PRICE_WEEK_STARS", 75))
     price_month_stars: int = field(default_factory=lambda: _int("PRICE_MONTH_STARS", 250))
 
+    # "Come back" reminders: sent to a user after NUDGE_MIN_HOURS..NUDGE_MAX_HOURS without
+    # any action of theirs, never at night (Budapest time) and never while alerts are paused
+    nudge_enabled: bool = field(default_factory=lambda: _bool("NUDGE_ENABLED", True))
+    nudge_min_hours: float = field(default_factory=lambda: float(os.getenv("NUDGE_MIN_HOURS", "3") or 3))
+    nudge_max_hours: float = field(default_factory=lambda: float(os.getenv("NUDGE_MAX_HOURS", "4") or 4))
+
     # Night mode (Budapest local time)
     night_start_hour: int = 23
     night_end_hour: int = 8
