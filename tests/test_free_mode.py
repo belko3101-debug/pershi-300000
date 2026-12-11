@@ -29,7 +29,7 @@ def test_every_text_has_all_languages():
 
 
 def test_guess_lang():
-    assert guess_lang("uk") == "uk" and guess_lang("ru") == "ru" and guess_lang("de") == "en"
+    assert guess_lang("uk") == "uk" and guess_lang("hu") == "hu" and guess_lang("ru") == "en" and guess_lang("de") == "en"
 
 
 async def test_free_mode_ukrainian(free_env):

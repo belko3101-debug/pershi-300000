@@ -1,23 +1,23 @@
-"""UI texts in Ukrainian, English and Russian. Usage: t(lang, "key", **kwargs).
+"""UI texts in Ukrainian, English and Hungarian. Usage: t(lang, "key", **kwargs).
 
 A missing translation falls back to English.
 """
 from __future__ import annotations
 
-LANGS = ("uk", "en", "ru")
-LANG_NAMES = {"uk": "🇺🇦 Українська", "en": "🇬🇧 English", "ru": "🇷🇺 Русский"}
+LANGS = ("uk", "en", "hu")
+LANG_NAMES = {"uk": "🇺🇦 Українська", "en": "🇬🇧 English", "hu": "🇭🇺 Magyar"}
 
 _ADMIN = {
     "uk": "🛠 <b>Службове повідомлення для адміна</b> (це не оголошення)\n\n",
     "en": "🛠 <b>Service message for the admin</b> (not a listing)\n\n",
-    "ru": "🛠 <b>Служебное сообщение для админа</b> (это не объявление)\n\n",
+    "hu": "🛠 <b>Szolgálati üzenet az adminnak</b> (ez nem hirdetés)\n\n",
 }
 
 TEXTS: dict[str, dict[str, str]] = {
     "choose_lang": {
-        "uk": "🌐 Оберіть мову · Choose your language · Выберите язык",
-        "en": "🌐 Оберіть мову · Choose your language · Выберите язык",
-        "ru": "🌐 Оберіть мову · Choose your language · Выберите язык",
+        "uk": "🌐 Оберіть мову · Choose your language · Válassz nyelvet",
+        "en": "🌐 Оберіть мову · Choose your language · Válassz nyelvet",
+        "hu": "🌐 Оберіть мову · Choose your language · Válassz nyelvet",
     },
     # ---- onboarding / help
     "welcome": {
@@ -39,25 +39,25 @@ TEXTS: dict[str, dict[str, str]] = {
             "{extra}\n"
             "Let's start with a filter: districts, price, rooms, size 👇"
         ),
-        "ru": (
-            "🏡 <b>Добро пожаловать в BudaFlats!</b>\n\n"
-            "Я помогаю найти квартиру в аренду в Будапеште:\n"
-            "🔎 каждые несколько минут просматриваю новые квартиры на alberlet.hu\n"
-            "📸 присылаю каждую, что подходит под ваш фильтр: фото, цена, район\n"
-            "🔗 одно нажатие — и вы на странице именно этой квартиры\n"
+        "hu": (
+            "🏡 <b>Üdv a BudaFlatsben!</b>\n\n"
+            "Segítek albérletet találni Budapesten:\n"
+            "🔎 pár percenként átnézem az új lakásokat az alberlet.hu-n\n"
+            "📸 elküldök minden lakást, ami illik a szűrődhöz: fotó, ár, kerület\n"
+            "🔗 egy koppintás, és már a lakás oldalán vagy\n"
             "{extra}\n"
-            "Начнём с фильтра: районы, цена, комнаты, площадь 👇"
+            "Kezdjük egy szűrővel: kerületek, ár, szobák, alapterület 👇"
         ),
     },
     "welcome_free": {
         "uk": "\n🎉 Зараз усе <b>безкоштовно</b>.\n",
         "en": "\n🎉 Everything is <b>free</b> right now.\n",
-        "ru": "\n🎉 Сейчас всё <b>бесплатно</b>.\n",
+        "hu": "\n🎉 Most minden <b>ingyenes</b>.\n",
     },
     "welcome_trial": {
         "uk": "\n🎁 У вас <b>{days} дн. безкоштовного пробного періоду</b> з усіма функціями.\n",
         "en": "\n🎁 You have a <b>{days}-day free trial</b> with all features.\n",
-        "ru": "\n🎁 У вас <b>бесплатный пробный период {days} дн.</b> со всеми функциями.\n",
+        "hu": "\n🎁 <b>{days} napos ingyenes próbaidőszakod</b> van, minden funkcióval.\n",
     },
     "welcome_back": {
         "uk": (
@@ -72,14 +72,14 @@ TEXTS: dict[str, dict[str, str]] = {
             "🔎 /filters — your filters\n"
             "❓ /help — all commands"
         ),
-        "ru": (
-            "👋 <b>С возвращением!</b>\n\n"
-            "🔗 /links — ссылки на подходящие квартиры\n"
-            "🔎 /filters — ваши фильтры\n"
-            "❓ /help — все команды"
+        "hu": (
+            "👋 <b>Örülök, hogy újra itt vagy!</b>\n\n"
+            "🔗 /links — linkek a megfelelő lakásokhoz\n"
+            "🔎 /filters — a szűrőid\n"
+            "❓ /help — minden parancs"
         ),
     },
-    "btn_create_filter": {"uk": "➕ Створити фільтр", "en": "➕ Create filter", "ru": "➕ Создать фильтр"},
+    "btn_create_filter": {"uk": "➕ Створити фільтр", "en": "➕ Create filter", "hu": "➕ Szűrő létrehozása"},
     "help": {
         "uk": (
             "🏡 <b>BudaFlats</b> — пошук квартир в оренду в Будапешті\n\n"
@@ -101,15 +101,15 @@ TEXTS: dict[str, dict[str, str]] = {
             "❓ /help — this message\n\n"
             "Listings come from alberlet.hu, checked every {interval} min."
         ),
-        "ru": (
-            "🏡 <b>BudaFlats</b> — поиск квартир в аренду в Будапеште\n\n"
-            "🔗 /links — поиск на alberlet.hu с вашим фильтром\n"
-            "🔎 /filters — ваши фильтры\n"
-            "⭐ /favorites — избранное\n"
-            "⚙️ /settings — язык, ночной режим, пауза\n"
+        "hu": (
+            "🏡 <b>BudaFlats</b> — albérletkereső Budapesten\n\n"
+            "🔗 /links — keresés az alberlet.hu-n a szűrőddel\n"
+            "🔎 /filters — a szűrőid\n"
+            "⭐ /favorites — mentett hirdetések\n"
+            "⚙️ /settings — nyelv, éjszakai mód, szünet\n"
             "{plans}"
-            "❓ /help — эта справка\n\n"
-            "Объявления беру с alberlet.hu, проверка каждые {interval} мин."
+            "❓ /help — ez a súgó\n\n"
+            "A hirdetéseket az alberlet.hu-ról veszem, {interval} percenként nézem át."
         ),
     },
     "help_plans": {
@@ -125,116 +125,119 @@ TEXTS: dict[str, dict[str, str]] = {
             "<i>Free plan: alerts delayed by 2 hours, 1 filter. "
             "Premium: instant alerts, up to {max_filters} filters.</i>\n"
         ),
-        "ru": (
-            "💎 /subscription — тариф и оплата\n"
-            "💬 /paysupport — вопросы по оплате\n"
-            "<i>Бесплатно: уведомления с задержкой 2 часа, 1 фильтр. "
-            "Премиум: мгновенно и до {max_filters} фильтров.</i>\n"
+        "hu": (
+            "💎 /subscription — csomag és fizetés\n"
+            "💬 /paysupport — kérdések a fizetésről\n"
+            "<i>Ingyenes: értesítés 2 órás késéssel, 1 szűrő. Prémium: azonnal, legfeljebb {max_filters} "
+            "szűrő.</i>\n"
         ),
     },
     # ---- filters
-    "filters_title": {"uk": "🔎 <b>Ваші фільтри</b>", "en": "🔎 <b>Your filters</b>", "ru": "🔎 <b>Ваши фильтры</b>"},
+    "filters_title": {"uk": "🔎 <b>Ваші фільтри</b>", "en": "🔎 <b>Your filters</b>", "hu": "🔎 <b>A szűrőid</b>"},
     "filters_empty": {
         "uk": "Фільтрів поки немає. Створіть перший: це займе хвилину 👇",
         "en": "You have no filters yet. Create the first one, it takes a minute 👇",
-        "ru": "Фильтров пока нет. Создайте первый, это займёт минуту 👇",
+        "hu": "Még nincs szűrőd. Hozd létre az elsőt, csak egy perc 👇",
     },
     "filters_free_note": {
         "uk": "ℹ️ Безкоштовний тариф: працює лише перший фільтр ({name}). /subscription",
         "en": "ℹ️ Free plan: only the first filter ({name}) is used. /subscription",
-        "ru": "ℹ️ Бесплатный тариф: работает только первый фильтр ({name}). /subscription",
+        "hu": "ℹ️ Ingyenes csomag: csak az első szűrő ({name}) működik. /subscription",
     },
     "filter_limit": {
         "uk": "🔒 Ваш тариф дозволяє фільтрів: {n}. З Преміумом — до {max}: /subscription",
         "en": "🔒 Your plan allows {n} filter(s). Get Premium for up to {max} filters: /subscription",
-        "ru": "🔒 На вашем тарифе доступно фильтров: {n}. С Премиумом — до {max}: /subscription",
+        "hu": "🔒 A csomagod {n} szűrőt enged. Prémiummal akár {max}: /subscription",
     },
     "filter_limit_free": {
         "uk": "🔒 Можна мати до {n} фільтрів. Видаліть непотрібний, щоб створити новий.",
         "en": "🔒 You can have up to {n} filters. Delete one you don't need to create a new one.",
-        "ru": "🔒 Можно иметь до {n} фильтров. Удалите ненужный, чтобы создать новый.",
+        "hu": "🔒 Legfeljebb {n} szűrőd lehet. Törölj egy feleslegeset, hogy újat hozz létre.",
     },
-    "filter_default_name": {"uk": "Фільтр {n}", "en": "Filter {n}", "ru": "Фильтр {n}"},
+    "filter_default_name": {"uk": "Фільтр {n}", "en": "Filter {n}", "hu": "Szűrő {n}"},
     "filter_edit_title": {
         "uk": "⚙️ <b>{name}</b>{state}\n\n{summary}\n\n<i>Натисніть кнопку, щоб змінити параметр.</i>",
         "en": "⚙️ <b>{name}</b>{state}\n\n{summary}\n\n<i>Tap a button to change a parameter.</i>",
-        "ru": "⚙️ <b>{name}</b>{state}\n\n{summary}\n\n<i>Нажмите кнопку, чтобы изменить параметр.</i>",
+        "hu": "⚙️ <b>{name}</b>{state}\n\n{summary}\n\n<i>Koppints egy gombra a beállítás módosításához.</i>",
     },
-    "state_paused": {"uk": " (вимкнено)", "en": " (off)", "ru": " (выкл.)"},
-    "sum_districts": {"uk": "📍 Райони: <b>{v}</b>", "en": "📍 Districts: <b>{v}</b>", "ru": "📍 Районы: <b>{v}</b>"},
-    "sum_price": {"uk": "💰 Ціна: <b>{v}</b>", "en": "💰 Price: <b>{v}</b>", "ru": "💰 Цена: <b>{v}</b>"},
-    "sum_rooms": {"uk": "🚪 Кімнати: <b>{v}</b>", "en": "🚪 Rooms: <b>{v}</b>", "ru": "🚪 Комнаты: <b>{v}</b>"},
-    "sum_area": {"uk": "📐 Площа: <b>{v}</b>", "en": "📐 Size: <b>{v}</b>", "ru": "📐 Площадь: <b>{v}</b>"},
-    "sum_furnished": {"uk": "🛋 З меблями: <b>{v}</b>", "en": "🛋 Furnished: <b>{v}</b>", "ru": "🛋 С мебелью: <b>{v}</b>"},
+    "state_paused": {"uk": " (вимкнено)", "en": " (off)", "hu": " (kikapcsolva)"},
+    "sum_districts": {"uk": "📍 Райони: <b>{v}</b>", "en": "📍 Districts: <b>{v}</b>", "hu": "📍 Kerületek: <b>{v}</b>"},
+    "sum_price": {"uk": "💰 Ціна: <b>{v}</b>", "en": "💰 Price: <b>{v}</b>", "hu": "💰 Ár: <b>{v}</b>"},
+    "sum_rooms": {"uk": "🚪 Кімнати: <b>{v}</b>", "en": "🚪 Rooms: <b>{v}</b>", "hu": "🚪 Szobák: <b>{v}</b>"},
+    "sum_area": {"uk": "📐 Площа: <b>{v}</b>", "en": "📐 Size: <b>{v}</b>", "hu": "📐 Alapterület: <b>{v}</b>"},
+    "sum_furnished": {"uk": "🛋 З меблями: <b>{v}</b>", "en": "🛋 Furnished: <b>{v}</b>", "hu": "🛋 Bútorozott: <b>{v}</b>"},
     "sum_pets": {
-        "uk": "🐾 З тваринами: <b>{v}</b>", "en": "🐾 Pets allowed: <b>{v}</b>", "ru": "🐾 Можно с животными: <b>{v}</b>",
+        "uk": "🐾 З тваринами: <b>{v}</b>", "en": "🐾 Pets allowed: <b>{v}</b>", "hu": "🐾 Állat hozható: <b>{v}</b>",
     },
-    "any": {"uk": "не важливо", "en": "any", "ru": "любые"},
-    "yes": {"uk": "так", "en": "yes", "ru": "да"},
-    "no": {"uk": "ні", "en": "no", "ru": "нет"},
-    "required": {"uk": "обов'язково", "en": "required", "ru": "обязательно"},
-    "from": {"uk": "від", "en": "from", "ru": "от"},
-    "to": {"uk": "до", "en": "to", "ru": "до"},
-    "btn_districts": {"uk": "📍 Райони", "en": "📍 Districts", "ru": "📍 Районы"},
-    "btn_price": {"uk": "💰 Ціна", "en": "💰 Price", "ru": "💰 Цена"},
-    "btn_rooms": {"uk": "🚪 Кімнати", "en": "🚪 Rooms", "ru": "🚪 Комнаты"},
-    "btn_area": {"uk": "📐 Площа", "en": "📐 Size", "ru": "📐 Площадь"},
-    "btn_furnished": {"uk": "🛋 Меблі: {v}", "en": "🛋 Furnished: {v}", "ru": "🛋 Мебель: {v}"},
-    "btn_pets": {"uk": "🐾 Тварини: {v}", "en": "🐾 Pets: {v}", "ru": "🐾 Животные: {v}"},
-    "btn_toggle_on": {"uk": "▶️ Увімкнути", "en": "▶️ Turn on", "ru": "▶️ Включить"},
-    "btn_toggle_off": {"uk": "⏸ Вимкнути", "en": "⏸ Turn off", "ru": "⏸ Выключить"},
-    "btn_rename": {"uk": "✏️ Назва", "en": "✏️ Rename", "ru": "✏️ Название"},
-    "btn_delete": {"uk": "🗑 Видалити", "en": "🗑 Delete", "ru": "🗑 Удалить"},
-    "btn_done": {"uk": "✅ Готово", "en": "✅ Done", "ru": "✅ Готово"},
-    "btn_back": {"uk": "⬅️ Назад", "en": "⬅️ Back", "ru": "⬅️ Назад"},
-    "btn_all": {"uk": "🗺 Весь Будапешт", "en": "🗺 All Budapest", "ru": "🗺 Весь Будапешт"},
-    "btn_clear": {"uk": "Скинути", "en": "Clear", "ru": "Сбросить"},
-    "btn_no_limit": {"uk": "♾ Без обмеження", "en": "♾ No limit", "ru": "♾ Без ограничения"},
+    "any": {"uk": "не важливо", "en": "any", "hu": "mindegy"},
+    "yes": {"uk": "так", "en": "yes", "hu": "igen"},
+    "no": {"uk": "ні", "en": "no", "hu": "nem"},
+    "required": {"uk": "обов'язково", "en": "required", "hu": "kötelező"},
+    "from": {"uk": "від", "en": "from", "hu": "min."},
+    "to": {"uk": "до", "en": "to", "hu": "max."},
+    "btn_districts": {"uk": "📍 Райони", "en": "📍 Districts", "hu": "📍 Kerületek"},
+    "btn_price": {"uk": "💰 Ціна", "en": "💰 Price", "hu": "💰 Ár"},
+    "btn_rooms": {"uk": "🚪 Кімнати", "en": "🚪 Rooms", "hu": "🚪 Szobák"},
+    "btn_area": {"uk": "📐 Площа", "en": "📐 Size", "hu": "📐 Alapterület"},
+    "btn_furnished": {"uk": "🛋 Меблі: {v}", "en": "🛋 Furnished: {v}", "hu": "🛋 Bútor: {v}"},
+    "btn_pets": {"uk": "🐾 Тварини: {v}", "en": "🐾 Pets: {v}", "hu": "🐾 Állatok: {v}"},
+    "btn_toggle_on": {"uk": "▶️ Увімкнути", "en": "▶️ Turn on", "hu": "▶️ Bekapcsolás"},
+    "btn_toggle_off": {"uk": "⏸ Вимкнути", "en": "⏸ Turn off", "hu": "⏸ Kikapcsolás"},
+    "btn_rename": {"uk": "✏️ Назва", "en": "✏️ Rename", "hu": "✏️ Átnevezés"},
+    "btn_delete": {"uk": "🗑 Видалити", "en": "🗑 Delete", "hu": "🗑 Törlés"},
+    "btn_done": {"uk": "✅ Готово", "en": "✅ Done", "hu": "✅ Kész"},
+    "btn_back": {"uk": "⬅️ Назад", "en": "⬅️ Back", "hu": "⬅️ Vissza"},
+    "btn_all": {"uk": "🗺 Весь Будапешт", "en": "🗺 All Budapest", "hu": "🗺 Egész Budapest"},
+    "btn_clear": {"uk": "Скинути", "en": "Clear", "hu": "Törlés"},
+    "btn_no_limit": {"uk": "♾ Без обмеження", "en": "♾ No limit", "hu": "♾ Nincs korlát"},
     "pick_districts": {
         "uk": "📍 <b>Оберіть райони</b>\nНатискання вмикає або вимикає район. Нічого не вибрано = весь Будапешт.",
         "en": "📍 <b>Select districts</b>\nTap to toggle. None selected = all Budapest.",
-        "ru": "📍 <b>Выберите районы</b>\nНажатие включает или выключает район. Ничего не выбрано = весь Будапешт.",
+        "hu": (
+            "📍 <b>Válassz kerületeket</b>\n"
+            "Koppintással be- vagy kikapcsolod. Ha semmi sincs kiválasztva = egész Budapest."
+        ),
     },
-    "pick_rooms": {"uk": "🚪 <b>Скільки кімнат?</b>", "en": "🚪 <b>How many rooms?</b>", "ru": "🚪 <b>Сколько комнат?</b>"},
-    "pick_currency": {"uk": "💰 <b>Валюта ціни:</b>", "en": "💰 <b>Price currency:</b>", "ru": "💰 <b>Валюта цены:</b>"},
+    "pick_rooms": {"uk": "🚪 <b>Скільки кімнат?</b>", "en": "🚪 <b>How many rooms?</b>", "hu": "🚪 <b>Hány szoba?</b>"},
+    "pick_currency": {"uk": "💰 <b>Валюта ціни:</b>", "en": "💰 <b>Price currency:</b>", "hu": "💰 <b>Az ár pénzneme:</b>"},
     "pick_price_min": {
         "uk": "💰 <b>Мінімальна ціна</b> ({cur}) на місяць:",
         "en": "💰 <b>Minimum price</b> ({cur}) per month:",
-        "ru": "💰 <b>Минимальная цена</b> ({cur}) в месяц:",
+        "hu": "💰 <b>Minimális ár</b> ({cur}) havonta:",
     },
     "pick_price_max": {
         "uk": "💰 <b>Максимальна ціна</b> ({cur}) на місяць:",
         "en": "💰 <b>Maximum price</b> ({cur}) per month:",
-        "ru": "💰 <b>Максимальная цена</b> ({cur}) в месяц:",
+        "hu": "💰 <b>Maximális ár</b> ({cur}) havonta:",
     },
-    "pick_area_min": {"uk": "📐 <b>Мінімальна площа</b>, м²:", "en": "📐 <b>Minimum size</b>, m²:", "ru": "📐 <b>Минимальная площадь</b>, м²:"},
-    "pick_area_max": {"uk": "📐 <b>Максимальна площа</b>, м²:", "en": "📐 <b>Maximum size</b>, m²:", "ru": "📐 <b>Максимальная площадь</b>, м²:"},
+    "pick_area_min": {"uk": "📐 <b>Мінімальна площа</b>, м²:", "en": "📐 <b>Minimum size</b>, m²:", "hu": "📐 <b>Minimális alapterület</b>, m²:"},
+    "pick_area_max": {"uk": "📐 <b>Максимальна площа</b>, м²:", "en": "📐 <b>Maximum size</b>, m²:", "hu": "📐 <b>Maximális alapterület</b>, m²:"},
     "ask_rename": {
         "uk": "✏️ Надішліть нову назву фільтра:", "en": "✏️ Send a new name for the filter:",
-        "ru": "✏️ Пришлите новое название фильтра:",
+        "hu": "✏️ Küldd el a szűrő új nevét:",
     },
-    "renamed": {"uk": "✅ Назву змінено.", "en": "✅ Renamed.", "ru": "✅ Переименовано."},
-    "deleted": {"uk": "🗑 Фільтр видалено.", "en": "🗑 Filter deleted.", "ru": "🗑 Фильтр удалён."},
+    "renamed": {"uk": "✅ Назву змінено.", "en": "✅ Renamed.", "hu": "✅ Átnevezve."},
+    "deleted": {"uk": "🗑 Фільтр видалено.", "en": "🗑 Filter deleted.", "hu": "🗑 Szűrő törölve."},
     "filter_saved": {
         "uk": "✅ <b>Фільтр збережено.</b> Нові підходящі оголошення приходитимуть сюди.",
         "en": "✅ <b>Filter saved.</b> New matching listings will be sent here.",
-        "ru": "✅ <b>Фильтр сохранён.</b> Новые подходящие объявления будут приходить сюда.",
+        "hu": "✅ <b>Szűrő elmentve.</b> Az új, megfelelő hirdetéseket ide küldöm.",
     },
     "showing_now": {
         "uk": "🏠 Зараз підходить оголошень: <b>{total}</b> (фільтр «{name}»). Ось найсвіжіші {n}:",
         "en": "🏠 <b>{total}</b> current listing(s) match «{name}». Here are the newest {n}:",
-        "ru": "🏠 Сейчас подходит объявлений: <b>{total}</b> (фильтр «{name}»). Вот самые свежие {n}:",
+        "hu": "🏠 Most <b>{total}</b> hirdetés felel meg a(z) «{name}» szűrőnek. Íme a legfrissebb {n}:",
     },
-    "showing_more": {"uk": "Показано {shown} з {total}.", "en": "Shown {shown} of {total}.", "ru": "Показано {shown} из {total}."},
+    "showing_more": {"uk": "Показано {shown} з {total}.", "en": "Shown {shown} of {total}.", "hu": "{shown} / {total} megjelenítve."},
     "showing_all_done": {
         "uk": "Це всі поточні оголошення. 🔔 Нові надішлю, щойно з'являться.",
         "en": "That's all current listings. 🔔 New ones will be sent as soon as they appear.",
-        "ru": "Это все текущие объявления. 🔔 Новые пришлю, как только они появятся.",
+        "hu": "Ez az összes jelenlegi hirdetés. 🔔 Az újakat azonnal küldöm, amint megjelennek.",
     },
     "showing_next_info": {
         "uk": "🔔 Нові оголошення за цим фільтром надсилатиму автоматично.",
         "en": "🔔 New listings matching this filter will be sent automatically.",
-        "ru": "🔔 Новые объявления по этому фильтру буду присылать автоматически.",
+        "hu": "🔔 Az új, ennek a szűrőnek megfelelő hirdetéseket automatikusan küldöm.",
     },
     "no_current": {
         "uk": (
@@ -245,72 +248,75 @@ TEXTS: dict[str, dict[str, str]] = {
             "🔔 No flats match «{name}» right now. As soon as a matching one appears on alberlet.hu, "
             "I'll send it here with a photo and a link."
         ),
-        "ru": (
-            "🔔 Под фильтр «{name}» сейчас квартир нет. Как только на alberlet.hu появится подходящая, "
-            "пришлю её сюда с фото и ссылкой."
+        "hu": (
+            "🔔 Most nincs a(z) «{name}» szűrőnek megfelelő lakás. Amint megjelenik egy az alberlet.hu-n, "
+            "ideküldöm fotóval és linkkel."
         ),
     },
     "free_delay_note": {
         "uk": "⏳ Безкоштовний тариф: нові оголошення приходять із затримкою 2 год. Миттєво: /subscription",
         "en": "⏳ Free plan: new listings arrive with a 2-hour delay. Instant alerts: /subscription",
-        "ru": "⏳ Бесплатный тариф: новые объявления приходят с задержкой 2 часа. Мгновенно: /subscription",
+        "hu": "⏳ Ingyenes csomag: az új hirdetések 2 órás késéssel érkeznek. Azonnal: /subscription",
     },
-    "btn_more": {"uk": "👀 Показати ще {n}", "en": "👀 Show {n} more", "ru": "👀 Показать ещё {n}"},
-    "btn_show_now": {"uk": "👀 Показати підходящі", "en": "👀 Show matching listings", "ru": "👀 Показать подходящие"},
-    "btn_links": {"uk": "🔗 Посилання на сайти", "en": "🔗 Links to the sites", "ru": "🔗 Ссылки на сайты"},
+    "btn_more": {"uk": "👀 Показати ще {n}", "en": "👀 Show {n} more", "hu": "👀 Még {n} mutatása"},
+    "btn_show_now": {"uk": "👀 Показати підходящі", "en": "👀 Show matching listings", "hu": "👀 Megfelelő hirdetések"},
+    "btn_links": {"uk": "🔗 Посилання на сайти", "en": "🔗 Links to the sites", "hu": "🔗 Linkek az oldalakhoz"},
     "links_title": {
         "uk": "🔗 <b>Пошук за фільтром «{name}»</b>\n<i>Сторінка alberlet.hu з вашою ціною, кімнатами й площею.</i>",
         "en": "🔗 <b>Search for «{name}»</b>\n<i>alberlet.hu with your price, rooms and size already set.</i>",
-        "ru": "🔗 <b>Поиск по фильтру «{name}»</b>\n<i>Страница alberlet.hu с вашей ценой, комнатами и площадью.</i>",
+        "hu": "🔗 <b>Keresés: «{name}»</b>\n<i>Az alberlet.hu a te áraddal, szobaszámoddal és alapterületeddel.</i>",
     },
-    "btn_open_site": {"uk": "🏠 {site} · {where}", "en": "🏠 {site} · {where}", "ru": "🏠 {site} · {where}"},
-    "links_whole_city": {"uk": "весь Будапешт", "en": "all Budapest", "ru": "весь Будапешт"},
+    "btn_open_site": {"uk": "🏠 {site} · {where}", "en": "🏠 {site} · {where}", "hu": "🏠 {site} · {where}"},
+    "links_whole_city": {"uk": "весь Будапешт", "en": "all Budapest", "hu": "egész Budapest"},
     "links_note": {
         "uk": "💡 Райони на сайті не задаються: їх враховую я, коли надсилаю квартири сюди.",
         "en": "💡 Districts can't be set in the link: I apply them myself when I send flats here.",
-        "ru": "💡 Районы на сайте не задаются: их учитываю я, когда присылаю квартиры сюда.",
+        "hu": "💡 A kerületeket a linkben nem lehet megadni: ezeket én szűröm, amikor ide küldöm a lakásokat.",
     },
     "links_no_filters": {
         "uk": "Фільтрів поки немає. Створіть фільтр у /filters, а потім натисніть /links.",
         "en": "You have no filters yet. Create one in /filters, then use /links.",
-        "ru": "У вас пока нет фильтров. Создайте фильтр в /filters, потом нажмите /links.",
+        "hu": "Még nincs szűrőd. Hozz létre egyet a /filters-ben, aztán nyomd meg a /links-et.",
     },
     # ---- listing card
-    "card_apartment": {"uk": "Квартира", "en": "Apartment", "ru": "Квартира"},
+    "card_apartment": {"uk": "Квартира", "en": "Apartment", "hu": "Lakás"},
     "card_price": {
         "uk": "💰 <b>{huf} Ft</b> / міс. (~{eur} €)",
         "en": "💰 <b>{huf} Ft</b> / month (~{eur} €)",
-        "ru": "💰 <b>{huf} Ft</b> / мес. (~{eur} €)",
+        "hu": "💰 <b>{huf} Ft</b> / hó (~{eur} €)",
     },
-    "card_price_unknown": {"uk": "💰 Ціна за запитом", "en": "💰 Price on request", "ru": "💰 Цена по запросу"},
-    "card_district": {"uk": "📍 {d} район", "en": "📍 District {d}", "ru": "📍 {d} район"},
-    "card_district_unknown": {"uk": "📍 Район не вказано", "en": "📍 District not specified", "ru": "📍 Район не указан"},
-    "card_rooms": {"uk": "🚪 {r} кімн.", "en": "🚪 {r} room(s)", "ru": "🚪 {r} комн."},
-    "card_half": {"uk": " + {h} пів", "en": " + {h} half", "ru": " + {h} полу"},
-    "card_area": {"uk": "📐 {a} м²", "en": "📐 {a} m²", "ru": "📐 {a} м²"},
-    "card_furnished": {"uk": "🛋 з меблями", "en": "🛋 furnished", "ru": "🛋 с мебелью"},
-    "card_unfurnished": {"uk": "🛋 без меблів", "en": "🛋 unfurnished", "ru": "🛋 без мебели"},
-    "card_pets": {"uk": "🐾 можна з тваринами", "en": "🐾 pets allowed", "ru": "🐾 можно с животными"},
-    "card_no_pets": {"uk": "🐾 без тварин", "en": "🐾 no pets", "ru": "🐾 без животных"},
-    "card_published": {"uk": "🕒 Опубліковано {dt}", "en": "🕒 Published {dt}", "ru": "🕒 Опубликовано {dt}"},
-    "card_found": {"uk": "🕒 Знайдено {dt}", "en": "🕒 Found {dt}", "ru": "🕒 Найдено {dt}"},
-    "card_source": {"uk": "🌐 {src} · фільтр «{f}»", "en": "🌐 {src} · filter «{f}»", "ru": "🌐 {src} · фильтр «{f}»"},
-    "btn_open": {"uk": "🔗 Відкрити оголошення", "en": "🔗 Open listing", "ru": "🔗 Открыть объявление"},
-    "btn_fav": {"uk": "⭐ Зберегти", "en": "⭐ Save", "ru": "⭐ В избранное"},
-    "btn_unfav": {"uk": "✖️ Прибрати зі збережених", "en": "✖️ Remove from saved", "ru": "✖️ Убрать из избранного"},
-    "btn_hide": {"uk": "🙈 Сховати схожі", "en": "🙈 Hide similar", "ru": "🙈 Скрыть похожие"},
-    "fav_added": {"uk": "⭐ Збережено", "en": "⭐ Saved to favorites", "ru": "⭐ Добавлено в избранное"},
-    "fav_removed": {"uk": "Прибрано зі збережених", "en": "Removed from favorites", "ru": "Удалено из избранного"},
+    "card_price_unknown": {"uk": "💰 Ціна за запитом", "en": "💰 Price on request", "hu": "💰 Ár megegyezés szerint"},
+    "card_district": {"uk": "📍 {d} район", "en": "📍 District {d}", "hu": "📍 {d}. kerület"},
+    "card_district_unknown": {"uk": "📍 Район не вказано", "en": "📍 District not specified", "hu": "📍 Kerület nincs megadva"},
+    "card_rooms": {"uk": "🚪 {r} кімн.", "en": "🚪 {r} room(s)", "hu": "🚪 {r} szoba"},
+    "card_half": {"uk": " + {h} пів", "en": " + {h} half", "hu": " + {h} félszoba"},
+    "card_area": {"uk": "📐 {a} м²", "en": "📐 {a} m²", "hu": "📐 {a} m²"},
+    "card_furnished": {"uk": "🛋 з меблями", "en": "🛋 furnished", "hu": "🛋 bútorozott"},
+    "card_unfurnished": {"uk": "🛋 без меблів", "en": "🛋 unfurnished", "hu": "🛋 bútorozatlan"},
+    "card_pets": {"uk": "🐾 можна з тваринами", "en": "🐾 pets allowed", "hu": "🐾 állat hozható"},
+    "card_no_pets": {"uk": "🐾 без тварин", "en": "🐾 no pets", "hu": "🐾 állat nem hozható"},
+    "card_published": {"uk": "🕒 Опубліковано {dt}", "en": "🕒 Published {dt}", "hu": "🕒 Feltöltve: {dt}"},
+    "card_found": {"uk": "🕒 Знайдено {dt}", "en": "🕒 Found {dt}", "hu": "🕒 Megtalálva: {dt}"},
+    "card_source": {"uk": "🌐 {src} · фільтр «{f}»", "en": "🌐 {src} · filter «{f}»", "hu": "🌐 {src} · szűrő: «{f}»"},
+    "btn_open": {"uk": "🔗 Відкрити оголошення", "en": "🔗 Open listing", "hu": "🔗 Hirdetés megnyitása"},
+    "btn_fav": {"uk": "⭐ Зберегти", "en": "⭐ Save", "hu": "⭐ Mentés"},
+    "btn_unfav": {"uk": "✖️ Прибрати зі збережених", "en": "✖️ Remove from saved", "hu": "✖️ Törlés a mentettek közül"},
+    "btn_hide": {"uk": "🙈 Сховати схожі", "en": "🙈 Hide similar", "hu": "🙈 Hasonlók elrejtése"},
+    "fav_added": {"uk": "⭐ Збережено", "en": "⭐ Saved to favorites", "hu": "⭐ Elmentve"},
+    "fav_removed": {"uk": "Прибрано зі збережених", "en": "Removed from favorites", "hu": "Törölve a mentettek közül"},
     "hidden": {
         "uk": "🙈 Добре, схожі оголошення (той самий район і кімнати, близькі ціна й площа) буде сховано.",
         "en": "🙈 OK, similar listings (same district and rooms, similar price and size) will be hidden.",
-        "ru": "🙈 Хорошо, похожие объявления (тот же район и комнаты, близкие цена и площадь) будут скрыты.",
+        "hu": (
+            "🙈 Rendben, a hasonló hirdetéseket (ugyanaz a kerület és szobaszám, hasonló ár és alapterület) "
+            "elrejtem."
+        ),
     },
-    "favorites_title": {"uk": "⭐ <b>Збережене</b> ({n})", "en": "⭐ <b>Favorites</b> ({n})", "ru": "⭐ <b>Избранное</b> ({n})"},
+    "favorites_title": {"uk": "⭐ <b>Збережене</b> ({n})", "en": "⭐ <b>Favorites</b> ({n})", "hu": "⭐ <b>Mentett hirdetések</b> ({n})"},
     "favorites_empty": {
         "uk": "⭐ Збережених оголошень поки немає. Натисніть «⭐ Зберегти» під будь-яким оголошенням.",
         "en": "⭐ No saved listings yet. Tap «⭐ Save» under any alert.",
-        "ru": "⭐ Избранное пусто. Нажмите «⭐ В избранное» под любым объявлением.",
+        "hu": "⭐ Még nincs mentett hirdetésed. Koppints a «⭐ Mentés» gombra bármelyik hirdetés alatt.",
     },
     # ---- settings
     "settings_title": {
@@ -322,20 +328,22 @@ TEXTS: dict[str, dict[str, str]] = {
             "⚙️ <b>Settings</b>\n\n🌐 Language: {language}\n🌙 Night mode (23:00–08:00 Budapest): {night}\n"
             "🔔 Notifications: {pause}"
         ),
-        "ru": (
-            "⚙️ <b>Настройки</b>\n\n🌐 Язык: {language}\n🌙 Ночной режим (23:00–08:00 по Будапешту): {night}\n"
-            "🔔 Уведомления: {pause}"
+        "hu": (
+            "⚙️ <b>Beállítások</b>\n\n"
+            "🌐 Nyelv: {language}\n"
+            "🌙 Éjszakai mód (23:00–08:00 budapesti idő): {night}\n"
+            "🔔 Értesítések: {pause}"
         ),
     },
-    "on": {"uk": "увімк.", "en": "on", "ru": "вкл."},
-    "off": {"uk": "вимк.", "en": "off", "ru": "выкл."},
-    "active": {"uk": "увімкнені", "en": "active", "ru": "включены"},
-    "paused": {"uk": "на паузі", "en": "paused", "ru": "на паузе"},
-    "btn_lang": {"uk": "🌐 Мова: {language}", "en": "🌐 Language: {language}", "ru": "🌐 Язык: {language}"},
-    "btn_night": {"uk": "🌙 Нічний режим: {v}", "en": "🌙 Night mode: {v}", "ru": "🌙 Ночной режим: {v}"},
-    "btn_pause": {"uk": "⏸ Призупинити сповіщення", "en": "⏸ Pause notifications", "ru": "⏸ Пауза уведомлений"},
-    "btn_resume": {"uk": "▶️ Відновити сповіщення", "en": "▶️ Resume notifications", "ru": "▶️ Возобновить уведомления"},
-    "lang_set": {"uk": "✅ Мова: українська", "en": "✅ Language: English", "ru": "✅ Язык: русский"},
+    "on": {"uk": "увімк.", "en": "on", "hu": "be"},
+    "off": {"uk": "вимк.", "en": "off", "hu": "ki"},
+    "active": {"uk": "увімкнені", "en": "active", "hu": "bekapcsolva"},
+    "paused": {"uk": "на паузі", "en": "paused", "hu": "szüneteltetve"},
+    "btn_lang": {"uk": "🌐 Мова: {language}", "en": "🌐 Language: {language}", "hu": "🌐 Nyelv: {language}"},
+    "btn_night": {"uk": "🌙 Нічний режим: {v}", "en": "🌙 Night mode: {v}", "hu": "🌙 Éjszakai mód: {v}"},
+    "btn_pause": {"uk": "⏸ Призупинити сповіщення", "en": "⏸ Pause notifications", "hu": "⏸ Értesítések szüneteltetése"},
+    "btn_resume": {"uk": "▶️ Відновити сповіщення", "en": "▶️ Resume notifications", "hu": "▶️ Értesítések folytatása"},
+    "lang_set": {"uk": "✅ Мова: українська", "en": "✅ Language: English", "hu": "✅ Nyelv: magyar"},
     # ---- subscription
     "sub_disabled": {
         "uk": (
@@ -346,31 +354,32 @@ TEXTS: dict[str, dict[str, str]] = {
             "🎉 <b>BudaFlats is free right now.</b>\n\n"
             "All features are available to everyone: instant alerts and up to {max} filters. Nothing to pay."
         ),
-        "ru": (
-            "🎉 <b>Сейчас BudaFlats бесплатный.</b>\n\n"
-            "Все функции доступны всем: мгновенные уведомления и до {max} фильтров. Платить ничего не нужно."
+        "hu": (
+            "🎉 <b>A BudaFlats most ingyenes.</b>\n\n"
+            "Minden funkció mindenkinek elérhető: azonnali értesítések és legfeljebb {max} szűrő. Nem kell "
+            "fizetni semmit."
         ),
     },
     "sub_disabled_short": {
         "uk": "🎉 Зараз усе безкоштовно, оплата не потрібна.",
         "en": "🎉 Everything is free right now, no payment needed.",
-        "ru": "🎉 Сейчас всё бесплатно, оплата не нужна.",
+        "hu": "🎉 Most minden ingyenes, nem kell fizetni.",
     },
     "sub_trial": {
         "uk": "🎁 <b>Пробний період</b> — усі функції до {until}.",
         "en": "🎁 <b>Free trial</b> — all features until {until}.",
-        "ru": "🎁 <b>Пробный период</b> — все функции до {until}.",
+        "hu": "🎁 <b>Próbaidőszak</b> — minden funkció eddig: {until}.",
     },
-    "sub_premium": {"uk": "💎 <b>Преміум</b> до {until}.", "en": "💎 <b>Premium</b> until {until}.", "ru": "💎 <b>Премиум</b> до {until}."},
+    "sub_premium": {"uk": "💎 <b>Преміум</b> до {until}.", "en": "💎 <b>Premium</b> until {until}.", "hu": "💎 <b>Prémium</b> eddig: {until}."},
     "sub_autorenew_on": {
         "uk": "🔄 Щомісячне автопродовження увімкнено.", "en": "🔄 Monthly auto-renewal is on.",
-        "ru": "🔄 Ежемесячное автопродление включено.",
+        "hu": "🔄 A havi automatikus megújítás be van kapcsolva.",
     },
-    "sub_autorenew_off": {"uk": "Автопродовження вимкнено.", "en": "Auto-renewal is off.", "ru": "Автопродление выключено."},
+    "sub_autorenew_off": {"uk": "Автопродовження вимкнено.", "en": "Auto-renewal is off.", "hu": "Az automatikus megújítás ki van kapcsolva."},
     "sub_free": {
         "uk": "🆓 <b>Безкоштовний тариф</b>: сповіщення із затримкою 2 год, 1 фільтр.",
         "en": "🆓 <b>Free plan</b>: alerts arrive with a 2-hour delay, 1 filter.",
-        "ru": "🆓 <b>Бесплатный тариф</b>: уведомления с задержкой 2 часа, 1 фильтр.",
+        "hu": "🆓 <b>Ingyenes csomag</b>: értesítés 2 órás késéssel, 1 szűrő.",
     },
     "sub_offer": {
         "uk": (
@@ -381,52 +390,54 @@ TEXTS: dict[str, dict[str, str]] = {
             "\n\n<b>Premium</b>: instant alerts (a few minutes after publication), up to {max} filters.\n"
             "• Week — {w} ⭐ (one-time)\n• Month — {m} ⭐ (renews automatically, cancel any time)"
         ),
-        "ru": (
-            "\n\n<b>Премиум</b>: мгновенные уведомления (через несколько минут после публикации), до {max} фильтров.\n"
-            "• Неделя — {w} ⭐ (разово)\n• Месяц — {m} ⭐ (продлевается автоматически, можно отменить)"
+        "hu": (
+            "\n\n"
+            "<b>Prémium</b>: azonnali értesítések (pár perccel a feltöltés után), legfeljebb {max} szűrő.\n"
+            "• Egy hét — {w} ⭐ (egyszeri)\n"
+            "• Egy hónap — {m} ⭐ (automatikusan megújul, bármikor lemondható)"
         ),
     },
-    "btn_buy_week": {"uk": "Тиждень — {n} ⭐", "en": "Week — {n} ⭐", "ru": "Неделя — {n} ⭐"},
-    "btn_buy_month": {"uk": "Місяць — {n} ⭐ 🔄", "en": "Month — {n} ⭐ 🔄", "ru": "Месяц — {n} ⭐ 🔄"},
-    "btn_cancel_renew": {"uk": "Скасувати автопродовження", "en": "Cancel auto-renewal", "ru": "Отменить автопродление"},
-    "btn_resume_renew": {"uk": "Відновити автопродовження", "en": "Resume auto-renewal", "ru": "Возобновить автопродление"},
+    "btn_buy_week": {"uk": "Тиждень — {n} ⭐", "en": "Week — {n} ⭐", "hu": "Egy hét — {n} ⭐"},
+    "btn_buy_month": {"uk": "Місяць — {n} ⭐ 🔄", "en": "Month — {n} ⭐ 🔄", "hu": "Egy hónap — {n} ⭐ 🔄"},
+    "btn_cancel_renew": {"uk": "Скасувати автопродовження", "en": "Cancel auto-renewal", "hu": "Automatikus megújítás lemondása"},
+    "btn_resume_renew": {"uk": "Відновити автопродовження", "en": "Resume auto-renewal", "hu": "Automatikus megújítás visszakapcsolása"},
     "invoice_week_title": {
-        "uk": "BudaFlats Преміум — 1 тиждень", "en": "BudaFlats Premium — 1 week", "ru": "BudaFlats Премиум — 1 неделя",
+        "uk": "BudaFlats Преміум — 1 тиждень", "en": "BudaFlats Premium — 1 week", "hu": "BudaFlats Prémium — 1 hét",
     },
     "invoice_month_title": {
-        "uk": "BudaFlats Преміум — 1 місяць", "en": "BudaFlats Premium — 1 month", "ru": "BudaFlats Премиум — 1 месяц",
+        "uk": "BudaFlats Преміум — 1 місяць", "en": "BudaFlats Premium — 1 month", "hu": "BudaFlats Prémium — 1 hónap",
     },
     "invoice_desc": {
         "uk": "Миттєві сповіщення про оренду в Будапешті і до {max} фільтрів.",
         "en": "Instant rental alerts in Budapest and up to {max} filters.",
-        "ru": "Мгновенные уведомления об аренде в Будапеште и до {max} фильтров.",
+        "hu": "Azonnali albérlet-értesítések Budapesten és legfeljebb {max} szűrő.",
     },
     "month_link": {
         "uk": "Натисніть кнопку, щоб оформити підписку на місяць. Вона продовжується автоматично кожні 30 днів.",
         "en": "Tap the button to subscribe for a month. It renews automatically every 30 days.",
-        "ru": "Нажмите кнопку, чтобы оформить подписку на месяц. Она продлевается автоматически каждые 30 дней.",
+        "hu": "Koppints a gombra a havi előfizetéshez. 30 naponta automatikusan megújul.",
     },
-    "btn_pay": {"uk": "Сплатити {n} ⭐", "en": "Pay {n} ⭐", "ru": "Оплатить {n} ⭐"},
+    "btn_pay": {"uk": "Сплатити {n} ⭐", "en": "Pay {n} ⭐", "hu": "Fizetés: {n} ⭐"},
     "paid": {
         "uk": "💎 Дякую! Преміум активний до {until}.",
         "en": "💎 Thank you! Premium is active until {until}.",
-        "ru": "💎 Спасибо! Премиум активен до {until}.",
+        "hu": "💎 Köszönöm! A Prémium aktív eddig: {until}.",
     },
     "renewed": {
         "uk": "🔄 Підписку продовжено. Преміум до {until}.",
         "en": "🔄 Subscription renewed. Premium until {until}.",
-        "ru": "🔄 Подписка продлена. Премиум до {until}.",
+        "hu": "🔄 Előfizetés megújítva. Prémium eddig: {until}.",
     },
     "renew_canceled": {
         "uk": "Автопродовження скасовано. Преміум діє до {until}.",
         "en": "Auto-renewal canceled. Premium stays active until {until}.",
-        "ru": "Автопродление отменено. Премиум действует до {until}.",
+        "hu": "Automatikus megújítás lemondva. A Prémium eddig marad aktív: {until}.",
     },
-    "renew_resumed": {"uk": "🔄 Автопродовження відновлено.", "en": "🔄 Auto-renewal resumed.", "ru": "🔄 Автопродление возобновлено."},
+    "renew_resumed": {"uk": "🔄 Автопродовження відновлено.", "en": "🔄 Auto-renewal resumed.", "hu": "🔄 Automatikus megújítás visszakapcsolva."},
     "renew_error": {
         "uk": "Не вдалося змінити автопродовження, спробуйте пізніше або напишіть у /paysupport.",
         "en": "Could not change auto-renewal, please try again later or use /paysupport.",
-        "ru": "Не удалось изменить автопродление, попробуйте позже или напишите в /paysupport.",
+        "hu": "Nem sikerült módosítani az automatikus megújítást, próbáld később, vagy írj a /paysupport-ba.",
     },
     "expired": {
         "uk": (
@@ -437,9 +448,9 @@ TEXTS: dict[str, dict[str, str]] = {
             "⌛ Your premium has ended. You are on the free plan now: alerts come with a 2-hour delay "
             "and only 1 filter is active. Renew: /subscription"
         ),
-        "ru": (
-            "⌛ Премиум закончился. Теперь у вас бесплатный тариф: уведомления с задержкой 2 часа "
-            "и только 1 активный фильтр. Продлить: /subscription"
+        "hu": (
+            "⌛ Lejárt a Prémiumod. Most az ingyenes csomagot használod: az értesítések 2 órás késéssel "
+            "jönnek, és csak 1 szűrő aktív. Megújítás: /subscription"
         ),
     },
     "trial_ended": {
@@ -451,15 +462,18 @@ TEXTS: dict[str, dict[str, str]] = {
             "⌛ Your free trial has ended. Alerts now come with a 2-hour delay and only 1 filter is active.\n"
             "Get instant alerts with Premium: /subscription"
         ),
-        "ru": (
-            "⌛ Пробный период закончился. Уведомления теперь приходят с задержкой 2 часа, работает 1 фильтр.\n"
-            "Мгновенные уведомления — с Премиумом: /subscription"
+        "hu": (
+            "⌛ Véget ért a próbaidőszak. Az értesítések mostantól 2 órás késéssel jönnek, 1 szűrő működik.\n"
+            "Azonnali értesítések Prémiummal: /subscription"
         ),
     },
     "expires_soon": {
         "uk": "⏰ Преміум закінчиться {until}. Продовжте, щоб отримувати сповіщення миттєво: /subscription",
         "en": "⏰ Premium ends on {until}. Renew to keep instant alerts: /subscription",
-        "ru": "⏰ Премиум закончится {until}. Продлите, чтобы получать уведомления мгновенно: /subscription",
+        "hu": (
+            "⏰ A Prémium ekkor jár le: {until}. Újítsd meg, hogy továbbra is azonnal kapd az értesítéseket: "
+            "/subscription"
+        ),
     },
     "paysupport": {
         "uk": "💬 Питання щодо оплати чи повернення: напишіть одним повідомленням сюди, я передам адміну.",
@@ -467,12 +481,12 @@ TEXTS: dict[str, dict[str, str]] = {
             "💬 Payment questions or refunds: write your question in one message right here, "
             "it will be forwarded to the admin."
         ),
-        "ru": (
-            "💬 Вопросы по оплате и возвратам: напишите вопрос одним сообщением сюда, "
-            "он будет передан администратору."
+        "hu": (
+            "💬 Kérdésed van a fizetésről vagy visszatérítésről? Írd meg ide egy üzenetben, továbbítom az "
+            "adminnak."
         ),
     },
-    "paysupport_sent": {"uk": "✅ Надіслано в підтримку.", "en": "✅ Sent to support.", "ru": "✅ Отправлено в поддержку."},
+    "paysupport_sent": {"uk": "✅ Надіслано в підтримку.", "en": "✅ Sent to support.", "hu": "✅ Elküldve az ügyfélszolgálatnak."},
     # ---- admin service messages (only the admin sees these)
     "admin_parser_blocked": {
         "uk": _ADMIN["uk"] + (
@@ -483,9 +497,10 @@ TEXTS: dict[str, dict[str, str]] = {
             "Source <b>{src}</b> blocks automated visitors (anti-bot protection), so no new flats come from it now. "
             "Last successful check: {last}. I'll write again if {src} starts working."
         ),
-        "ru": _ADMIN["ru"] + (
-            "Сайт <b>{src}</b> блокирует автоматические запросы (anti-bot защита), поэтому новых квартир с него сейчас нет. "
-            "Последняя успешная проверка: {last}. Если {src} заработает, я напишу."
+        "hu": _ADMIN["hu"] + (
+            "A(z) <b>{src}</b> oldal blokkolja az automatikus lekéréseket (anti-bot védelem), ezért most "
+            "nem jönnek onnan új lakások. Utolsó sikeres ellenőrzés: {last}. Ha a(z) {src} újra működik, "
+            "szólok."
         ),
     },
     "admin_parser_layout": {
@@ -497,9 +512,10 @@ TEXTS: dict[str, dict[str, str]] = {
             "Source <b>{src}</b> opened, but no listings could be read: the site layout has probably "
             "changed and the parser needs an update. Last successful check: {last}."
         ),
-        "ru": _ADMIN["ru"] + (
-            "Сайт <b>{src}</b> открылся, но объявления прочитать не удалось: скорее всего, сайт "
-            "изменил вёрстку и парсер нужно обновить. Последняя успешная проверка: {last}."
+        "hu": _ADMIN["hu"] + (
+            "A(z) <b>{src}</b> oldal megnyílt, de a hirdetéseket nem sikerült beolvasni: valószínűleg "
+            "megváltozott az oldal felépítése, és frissíteni kell a parsert. Utolsó sikeres ellenőrzés: "
+            "{last}."
         ),
     },
     "admin_parser_error": {
@@ -511,22 +527,60 @@ TEXTS: dict[str, dict[str, str]] = {
             "Source <b>{src}</b> fails several times in a row (site unavailable or an error). "
             "Last successful check: {last}."
         ),
-        "ru": _ADMIN["ru"] + (
-            "Сайт <b>{src}</b> несколько раз подряд не отвечает или выдаёт ошибку. "
-            "Последняя успешная проверка: {last}."
+        "hu": _ADMIN["hu"] + (
+            "A(z) <b>{src}</b> oldal többször egymás után nem válaszol, vagy hibát ad. Utolsó sikeres "
+            "ellenőrzés: {last}."
         ),
     },
     "admin_parser_ok": {
         "uk": "✅ Сайт <b>{src}</b> знову працює (знайдено оголошень: {n}).",
         "en": "✅ Source <b>{src}</b> works again ({n} listings found).",
-        "ru": "✅ Сайт <b>{src}</b> снова работает (найдено объявлений: {n}).",
+        "hu": "✅ A(z) <b>{src}</b> oldal újra működik ({n} hirdetés található).",
     },
-    "admin_never": {"uk": "жодного разу", "en": "never", "ru": "ни разу"},
+    "admin_never": {"uk": "жодного разу", "en": "never", "hu": "még soha"},
+    # ---- "come back" reminder (sent every 3-4 hours without activity, see app/services/nudge.py)
+    "btn_nudge": {"uk": "🏠 Показати квартири", "en": "🏠 Show me flats", "hu": "🏠 Mutasd a lakásokat"},
+    "nudge_no_filters": {
+        "uk": "Спершу створімо фільтр — і я почну полювати на квартири для вас 🏹",
+        "en": "First let's create a filter, and I'll start hunting flats for you 🏹",
+        "hu": "Először hozzunk létre egy szűrőt, és már indul is a lakásvadászat 🏹",
+    },
     "unknown": {
         "uk": "🤔 Не зрозумів. Список команд: /help",
         "en": "🤔 I didn't get that. Commands: /help",
-        "ru": "🤔 Не понял. Список команд: /help",
+        "hu": "🤔 Ezt nem értettem. Parancsok: /help",
     },
+}
+
+# "Come back" reminders: one is picked at random each time
+NUDGES: dict[str, list[str]] = {
+    "uk": [
+        "👀 Гей, не забувай про мене! Поки ти гортаєш стрічку, хтось уже бронює перегляд квартири мрії. Зазирни 👉",
+        "🔥 Будапешт не спить, оренда теж! Нові квартири з'являються щогодини — глянь, може, твоя вже тут 🏡",
+        "🏃‍♂️ Найкращі квартири зникають за лічені години. Я тримаю руку на пульсі — заходь, перевіримо разом!",
+        "😎 Квартира мрії сама себе не знайде… хоча зі мною — майже! Тисни кнопку й дивись, що новенького 👇",
+        "🚀 Твій особистий мисливець за квартирами на зв'язку! Свіжі варіанти вже чекають — не проґав 😉",
+        "🍕 Перерва на каву? Ідеальний момент глянути нові квартири в Будапешті ☕️🏠",
+        "💌 Я сумую! Заходь, у мене для тебе свіжі квартири, поки їх не розібрали 🏃‍♀️💨",
+    ],
+    "en": [
+        "👀 Hey, don't forget about me! While you scroll, someone is booking a viewing of your dream flat. Take a look 👉",
+        "🔥 Budapest never sleeps, and neither do rentals! New flats pop up every hour. Maybe yours is already here 🏡",
+        "🏃‍♂️ The best flats are gone in hours. I'm keeping an eye out, so come check with me!",
+        "😎 Your dream flat won't find itself… well, with me it almost will! Tap the button and see what's new 👇",
+        "🚀 Your personal flat hunter reporting in! Fresh options are waiting. Don't miss out 😉",
+        "🍕 Coffee break? Perfect moment to check the new flats in Budapest ☕️🏠",
+        "💌 I miss you! Pop in, I've got fresh flats for you before someone else grabs them 🏃‍♀️💨",
+    ],
+    "hu": [
+        "👀 Hé, ne feledkezz meg rólam! Amíg te görgetsz, valaki már megtekintést foglal az álomlakásodra. Nézz be 👉",
+        "🔥 Budapest sosem alszik, és az albérletpiac sem! Óránként jönnek az új lakások, lehet, hogy a tiéd már itt van 🏡",
+        "🏃‍♂️ A legjobb lakások pár óra alatt elkelnek. Én figyelek, gyere, nézzük meg együtt!",
+        "😎 Az álomlakás nem talál meg magától… velem viszont szinte igen! Nyomd meg a gombot, és nézd, mi új 👇",
+        "🚀 Itt a személyes lakásvadászod! Friss ajánlatok várnak rád, ne maradj le 😉",
+        "🍕 Kávészünet? Tökéletes pillanat, hogy megnézd az új budapesti lakásokat ☕️🏠",
+        "💌 Hiányzol! Ugorj be, friss lakásaim vannak neked, mielőtt valaki más lecsapja őket 🏃‍♀️💨",
+    ],
 }
 
 

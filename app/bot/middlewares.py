@@ -9,6 +9,7 @@ from aiogram.types import User as TgUser
 
 from app.db.models import User
 from app.db.session import Session
+from app.services.nudge import next_nudge_time
 
 
 def guess_lang(code: str | None) -> str:
@@ -16,8 +17,8 @@ def guess_lang(code: str | None) -> str:
     code = (code or "").lower()
     if code.startswith("uk"):
         return "uk"
-    if code.startswith(("ru", "be", "kk")):
-        return "ru"
+    if code.startswith("hu"):
+        return "hu"
     return "en"
 
 
@@ -41,6 +42,7 @@ class DbUserMiddleware(BaseMiddleware):
                     user.username = tg_user.username
                     if user.is_blocked:  # they wrote to us again -> unblocked
                         user.is_blocked = False
+                user.next_nudge_at = next_nudge_time()  # active now: next reminder in 3-4 hours
                 data["user"] = user
                 data["lang"] = user.lang or guess_lang(tg_user.language_code)
             result = await handler(event, data)

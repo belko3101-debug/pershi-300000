@@ -70,6 +70,21 @@ async def cmd_links(message: Message, user: User, lang: str, session: AsyncSessi
         await message.answer(links_text(f, lang), reply_markup=links_kb(f, lang), disable_web_page_preview=True)
 
 
+@router.callback_query(F.data == "nudge:go")
+async def cb_nudge(cq: CallbackQuery, user: User, lang: str, session: AsyncSession) -> None:
+    """The button under a "come back" reminder: search links per filter, or create the first filter."""
+    await cq.answer()
+    filters = [f for f in await _user_filters(session, user.id) if f.active]
+    if not filters:
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text=t(lang, "btn_create_filter"), callback_data="f:new")],
+        ])
+        await cq.message.answer(t(lang, "nudge_no_filters"), reply_markup=kb)
+        return
+    for f in filters:
+        await cq.message.answer(links_text(f, lang), reply_markup=links_kb(f, lang), disable_web_page_preview=True)
+
+
 @router.callback_query(F.data == "f:new")
 async def cb_new(cq: CallbackQuery, user: User, lang: str, session: AsyncSession) -> None:
     count = await session.scalar(select(func.count()).select_from(Filter).where(Filter.user_id == user.id))

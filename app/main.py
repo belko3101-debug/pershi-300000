@@ -30,15 +30,15 @@ COMMANDS = {
         ("links", "🔗 Links to matching flats"), ("filters", "🔎 Filters"), ("favorites", "⭐ Saved listings"),
         ("settings", "⚙️ Language, night mode, pause"), ("help", "❓ Help"), ("start", "🔄 Restart"),
     ],
-    "ru": [
-        ("links", "🔗 Ссылки на квартиры"), ("filters", "🔎 Фильтры"), ("favorites", "⭐ Избранное"),
-        ("settings", "⚙️ Язык, ночной режим, пауза"), ("help", "❓ Помощь"), ("start", "🔄 Начать заново"),
+    "hu": [
+        ("links", "🔗 Linkek a lakásokhoz"), ("filters", "🔎 Szűrők"), ("favorites", "⭐ Mentett hirdetések"),
+        ("settings", "⚙️ Nyelv, éjszakai mód, szünet"), ("help", "❓ Súgó"), ("start", "🔄 Újrakezdés"),
     ],
 }
 PAID_COMMANDS = {
     "uk": [("subscription", "💎 Підписка"), ("paysupport", "💬 Питання щодо оплати")],
     "en": [("subscription", "💎 Plan and payment"), ("paysupport", "💬 Payment support")],
-    "ru": [("subscription", "💎 Подписка"), ("paysupport", "💬 Вопросы по оплате")],
+    "hu": [("subscription", "💎 Előfizetés"), ("paysupport", "💬 Kérdések a fizetésről")],
 }
 
 
@@ -58,6 +58,10 @@ def build_dispatcher() -> Dispatcher:
 
 
 async def set_commands(bot: Bot) -> None:
+    try:  # Russian was removed: drop the old Russian command menu if it is still set
+        await bot.delete_my_commands(language_code="ru")
+    except Exception as e:
+        log.warning("could not remove the old ru command menu: %r", e)
     for lang in COMMANDS:
         await bot.set_my_commands(
             [BotCommand(command=c, description=d) for c, d in commands_for(lang)],

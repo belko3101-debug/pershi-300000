@@ -39,7 +39,7 @@ async def test_matching_listings_shown_on_save(env):
     await _store_and_queue("alberlet", [item(f"1000{i:02d}") for i in range(7)] +
                            [item(f"2000{i:02d}", district=11) for i in range(3)])
     await dp.feed_update(bot, msg_update(U, "/start"))
-    await dp.feed_update(bot, cb_update(U, "lang:ru:onb"))
+    await dp.feed_update(bot, cb_update(U, "lang:hu:onb"))
     await dp.feed_update(bot, cb_update(U, "f:new"))
     async with Session() as s:
         fid = (await s.execute(Filter.__table__.select())).first().id
@@ -49,15 +49,15 @@ async def test_matching_listings_shown_on_save(env):
 
     assert len(sess.by_name("SendPhoto")) - n_before == 5
     texts = [m.text for m in sess.by_name("SendMessage")]
-    assert any("подходит объявлений: <b>7</b>" in t for t in texts)
+    assert any("Most <b>7</b> hirdetés" in t for t in texts)
     last = sess.by_name("SendMessage")[-1]
-    assert "Показано 5 из 7" in last.text
+    assert "5 / 7 megjelenítve" in last.text
     btn = last.reply_markup.inline_keyboard[0][0]
     assert btn.callback_data == f"f:more:{fid}:5" and "2" in btn.text
 
     await dp.feed_update(bot, cb_update(U, btn.callback_data))
     assert len(sess.by_name("SendPhoto")) - n_before == 7
-    assert "все текущие" in sess.by_name("SendMessage")[-1].text
+    assert "összes jelenlegi" in sess.by_name("SendMessage")[-1].text
     only = sess.by_name("SendMessage")[-1].reply_markup.inline_keyboard
     assert [b.callback_data for row in only for b in row] == [f"f:links:{fid}"]
 

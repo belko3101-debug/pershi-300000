@@ -34,14 +34,14 @@ def item(ext, **kw):
 async def test_full_flow(env):
     bot, sess, dp = env
     # /start -> language picker
-    await dp.feed_update(bot, msg_update(U, "/start", "ru"))
+    await dp.feed_update(bot, msg_update(U, "/start", "hu"))
     assert "Choose your language" in sess.by_name("SendMessage")[-1].text
     # pick Russian -> trial + welcome
-    await dp.feed_update(bot, cb_update(U, "lang:ru:onb"))
+    await dp.feed_update(bot, cb_update(U, "lang:hu:onb"))
     async with Session() as s:
         u = await s.get(User, U)
-        assert u.lang == "ru" and u.trial_until > utcnow() + timedelta(days=2)
-    assert "Добро пожаловать" in sess.by_name("EditMessageText")[-1].text
+        assert u.lang == "hu" and u.trial_until > utcnow() + timedelta(days=2)
+    assert "Üdv a BudaFlatsben" in sess.by_name("EditMessageText")[-1].text
 
     # create filter with buttons: district XIII, rooms 2, price EUR 500..900, area 40+
     await dp.feed_update(bot, cb_update(U, "f:new"))
@@ -90,7 +90,7 @@ async def test_full_flow(env):
     assert await notifier.dispatch(bot) == 0
 
     await dp.feed_update(bot, msg_update(U, "/favorites"))
-    assert "Избранное" in sess.by_name("SendMessage")[-1].text
+    assert "Mentett hirdetések" in sess.by_name("SendMessage")[-1].text
 
     # free user limit: expire trial, second filter refused
     async with Session() as s:
