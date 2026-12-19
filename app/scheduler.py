@@ -12,7 +12,7 @@ from app.config import settings
 from app.db.models import Delivery, Favorite, Listing
 from app.db.session import Session
 from app.parsers import get_parsers
-from app.services import currency
+from app.services import currency, market
 from app.services.expiry import check_expirations
 from app.services.notifier import dispatch
 from app.services.nudge import send_nudges
@@ -50,6 +50,8 @@ def build_scheduler(bot: Bot) -> AsyncIOScheduler:
     sched.add_job(check_expirations, "interval", args=[bot], id="expiry", minutes=10,
                   max_instances=1, coalesce=True)
     sched.add_job(send_nudges, "interval", args=[bot], id="nudge", minutes=10,
+                  max_instances=1, coalesce=True)
+    sched.add_job(market.refresh_medians, "interval", id="medians", hours=1, next_run_time=now,
                   max_instances=1, coalesce=True)
     sched.add_job(cleanup, "interval", id="cleanup", hours=24)
     return sched

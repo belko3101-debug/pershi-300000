@@ -1,20 +1,23 @@
-"""Buttons under alerts (save / hide similar) and /favorites."""
+"""Buttons under alerts (save / message template / hide similar), /saved and /favorites."""
 from __future__ import annotations
 
 from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import CallbackQuery, InlineKeyboardButton, Message
+from html import escape
+
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.i18n import t
-from app.bot.ui import fmt_int, listing_kb
+from app.bot.ui import BTN_OPEN, fmt_int, fmt_thousands, listing_kb
 from app.db.models import Delivery, Favorite, HiddenRule, Listing, User
 from app.parsers.common import ROMAN_BY_NUM
 
 router = Router(name="listings")
 PAGE = 8
+SAVED_MAX = 20
 
 
 @router.callback_query(F.data.startswith(("fav:", "unfav:", "hide:")))
@@ -31,14 +34,14 @@ async def cb_listing(cq: CallbackQuery, user: User, lang: str, session: AsyncSes
         if not exists:
             session.add(Favorite(user_id=user.id, listing_id=listing.id))
         await session.commit()
-        await cq.answer(t(lang, "fav_added"))
+        await cq.answer("❤️ Saved. See all: /saved")
         await cq.message.edit_reply_markup(reply_markup=listing_kb(listing, lang, is_fav=True))
     elif action == "unfav":
         await session.execute(
             delete(Favorite).where(Favorite.user_id == user.id, Favorite.listing_id == listing.id)
         )
         await session.commit()
-        await cq.answer(t(lang, "fav_removed"))
+        await cq.answer("Removed from saved")
         await cq.message.edit_reply_markup(reply_markup=listing_kb(listing, lang, is_fav=False))
     else:  # hide similar
         session.add(HiddenRule(
@@ -114,3 +117,75 @@ async def cb_favorites(cq: CallbackQuery, user: User, lang: str, session: AsyncS
         text, kb = await _favorites_page(session, user, lang, page - 1)
     await cq.message.edit_text(text, reply_markup=kb, disable_web_page_preview=True)
     await cq.answer()
+
+
+# ------------------------------------------------------------------ /saved
+
+def saved_text(rows: list[Listing]) -> str:
+    if not rows:
+        return "❤️ <b>My saved</b>\n\nNothing saved yet. Tap «❤️ Save» under any alert."
+    lines = [f"❤️ <b>My saved</b> ({len(rows)}, newest first)", ""]
+    for i, l in enumerate(rows, start=1):
+        price = f"{fmt_thousands(l.price_huf)} HUF/month" if l.price_huf else "price on request"
+        district = f"District {ROMAN_BY_NUM[l.district]}" if l.district in ROMAN_BY_NUM else "district not specified"
+        size = f"{fmt_int(l.area)} m²" if l.area else "size not specified"
+        lines.append(f"{i}. {price} · {district} · {size}")
+        lines.append(f'<a href="{escape(l.url, quote=True)}">Open listing</a>')
+    return "\n".join(lines)
+
+
+@router.message(Command("saved"))
+async def cmd_saved(message: Message, user: User, session: AsyncSession) -> None:
+    rows = (await session.scalars(
+        select(Listing).join(Favorite, Favorite.listing_id == Listing.id)
+        .where(Favorite.user_id == user.id).order_by(Favorite.created_at.desc(), Favorite.id.desc())
+        .limit(SAVED_MAX)
+    )).all()
+    await message.answer(saved_text(list(rows)), disable_web_page_preview=True)
+
+
+# ------------------------------------------------------------------ message to the owner
+
+def _hu_int(n: int) -> str:
+    return f"{n:,}".replace(",", " ")  # 270 000
+
+
+def owner_message(listing: Listing) -> tuple[str, str]:
+    """Ready-to-send texts for the landlord, in English and Hungarian."""
+    roman = ROMAN_BY_NUM.get(listing.district) if listing.district else None
+    if listing.address:
+        en_where, hu_where = f"at {listing.address}", f"({listing.address})"
+    elif roman:
+        article = "az" if listing.district in (1, 5) else "a"  # első, ötödik start with a vowel
+        en_where, hu_where = f"in District {roman}", f"{article} {roman}. kerületben"
+    else:
+        en_where, hu_where = "on alberlet.hu", "az alberlet.hu-n"
+    en_price = f" for {fmt_thousands(listing.price_huf)} HUF/month" if listing.price_huf else ""
+    hu_price = f", havi {_hu_int(listing.price_huf)} Ft-ért" if listing.price_huf else ""
+    en = (f"Hello! I saw your flat {en_where}{en_price}. Is it still available? "
+          "I would love to arrange a viewing. I am a reliable tenant with a stable income. Thank you!")
+    if listing.address:
+        hu_flat = f"Láttam a hirdetését a lakásról {hu_where}{hu_price}."
+    elif roman:
+        hu_flat = f"Láttam a hirdetését {hu_where} lévő lakásról{hu_price}."
+    else:
+        hu_flat = f"Láttam a hirdetését {hu_where}{hu_price}."
+    hu = (f"Jó napot kívánok! {hu_flat} Elérhető még? Szívesen megnézném. "
+          "Megbízható bérlő vagyok, stabil jövedelemmel. Köszönöm szépen!")
+    return en, hu
+
+
+@router.callback_query(F.data.startswith("tpl:"))
+async def cb_template(cq: CallbackQuery, session: AsyncSession) -> None:
+    listing = await session.get(Listing, int(cq.data.split(":")[1]))
+    if listing is None:
+        await cq.answer("This listing is no longer available", show_alert=True)
+        return
+    en, hu = owner_message(listing)
+    text = (
+        "✉️ <b>Message to the owner</b>\nTap a block to copy it.\n\n"
+        f"🇬🇧 English:\n<pre>{escape(en)}</pre>\n\n🇭🇺 Hungarian:\n<pre>{escape(hu)}</pre>"
+    )
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=BTN_OPEN, url=listing.url)]])
+    await cq.answer()
+    await cq.message.answer(text, reply_markup=kb)

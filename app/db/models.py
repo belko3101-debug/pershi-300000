@@ -92,6 +92,11 @@ class Listing(Base):
     first_seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     # Same flat reposted on several sites / by several agencies
     fingerprint: Mapped[str | None] = mapped_column(String(64), index=True)
+    # Added for the price score and the scam check (NULL on listings stored before)
+    address: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    photo_count: Mapped[int | None] = mapped_column(Integer)
+    price_per_m2: Mapped[float | None] = mapped_column(Float)
 
 
 class Delivery(Base):

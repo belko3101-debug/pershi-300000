@@ -79,6 +79,8 @@ class AlberletParser(BaseParser):
             addr_el = card.select_one(".address")
             address = norm(addr_el.get_text(" ")) if addr_el else ""
             img = card.select_one("[data-src]")
+            photos = {_PHOTO_SIZE.sub("", e.get("data-src", "")) for e in card.select("[data-src]")
+                      if "/hirdetes-kep/" in e.get("data-src", "")}
             label = norm(card.select_one(".labels").get_text(" ")) if card.select_one(".labels") else ""
             title_bits = [b for b in (address.replace(" Budapest,", ","), label) if b]
             out.append(ListingData(
@@ -86,6 +88,7 @@ class AlberletParser(BaseParser):
                 title=" · ".join(title_bits)[:200] or f"alberlet.hu #{ext}",
                 price_huf=price, district=parse_district(address, url), rooms=rooms, half_rooms=halves,
                 area=area, photo_url=jpeg_photo(img.get("data-src") if img else None),
+                address=address.replace(" Budapest,", ",")[:300] or None, photo_count=len(photos),
             ))
         return out
 
@@ -104,9 +107,15 @@ class AlberletParser(BaseParser):
                 description = json.loads(sc.string or "{}", strict=False).get("description", "") or description
             except (ValueError, AttributeError):
                 continue
+        item.description = norm(description)[:4000]
         if item.pets is None:
             item.pets = parse_pets(fields.get("kisállat", "") or description)
         if not item.photo_url:
             og = soup.find("meta", property="og:image")
             if og and og.get("content"):
                 item.photo_url = og["content"]
+                item.photo_count = max(item.photo_count or 0, 1)
+
+    def needs_details(self, item: ListingData) -> bool:
+        # the description is needed for the scam check, so every new listing is opened once
+        return item.description is None or super().needs_details(item)

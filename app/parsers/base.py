@@ -43,6 +43,9 @@ class ListingData:
     published_at: datetime | None = None  # naive UTC
     furnished: bool | None = None
     pets: bool | None = None
+    address: str | None = None  # street and district as shown on the site
+    description: str | None = None  # from the detail page; None = not read yet
+    photo_count: int | None = None
     extra: dict = field(default_factory=dict)
 
     def fingerprint(self) -> str | None:

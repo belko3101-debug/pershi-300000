@@ -85,7 +85,8 @@ TEXTS: dict[str, dict[str, str]] = {
             "🏡 <b>BudaFlats</b> — пошук квартир в оренду в Будапешті\n\n"
             "🔗 /links — пошук на alberlet.hu з вашим фільтром\n"
             "🔎 /filters — ваші фільтри\n"
-            "⭐ /favorites — збережені оголошення\n"
+            "❤️ /saved — My saved\n"
+            "📍 /districts — Districts guide\n"
             "⚙️ /settings — мова, нічний режим, пауза\n"
             "{plans}"
             "❓ /help — ця довідка\n\n"
@@ -95,7 +96,8 @@ TEXTS: dict[str, dict[str, str]] = {
             "🏡 <b>BudaFlats</b> — rental flat search in Budapest\n\n"
             "🔗 /links — alberlet.hu search with your filter\n"
             "🔎 /filters — your filters\n"
-            "⭐ /favorites — saved listings\n"
+            "❤️ /saved — My saved\n"
+            "📍 /districts — Districts guide\n"
             "⚙️ /settings — language, night mode, pause\n"
             "{plans}"
             "❓ /help — this message\n\n"
@@ -105,7 +107,8 @@ TEXTS: dict[str, dict[str, str]] = {
             "🏡 <b>BudaFlats</b> — albérletkereső Budapesten\n\n"
             "🔗 /links — keresés az alberlet.hu-n a szűrőddel\n"
             "🔎 /filters — a szűrőid\n"
-            "⭐ /favorites — mentett hirdetések\n"
+            "❤️ /saved — My saved\n"
+            "📍 /districts — Districts guide\n"
             "⚙️ /settings — nyelv, éjszakai mód, szünet\n"
             "{plans}"
             "❓ /help — ez a súgó\n\n"
@@ -314,9 +317,9 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "favorites_title": {"uk": "⭐ <b>Збережене</b> ({n})", "en": "⭐ <b>Favorites</b> ({n})", "hu": "⭐ <b>Mentett hirdetések</b> ({n})"},
     "favorites_empty": {
-        "uk": "⭐ Збережених оголошень поки немає. Натисніть «⭐ Зберегти» під будь-яким оголошенням.",
-        "en": "⭐ No saved listings yet. Tap «⭐ Save» under any alert.",
-        "hu": "⭐ Még nincs mentett hirdetésed. Koppints a «⭐ Mentés» gombra bármelyik hirdetés alatt.",
+        "uk": "⭐ Збережених оголошень поки немає. Натисніть «❤️ Save» під будь-яким оголошенням.",
+        "en": "⭐ No saved listings yet. Tap «❤️ Save» under any alert.",
+        "hu": "⭐ Még nincs mentett hirdetésed. Koppints a «❤️ Save» gombra bármelyik hirdetés alatt.",
     },
     # ---- settings
     "settings_title": {
