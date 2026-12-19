@@ -56,7 +56,10 @@ async def test_price_score(env):
     assert market.price_score_line(flat(2, price=306_000, area=50)) == "🟡 Fair price for District XIII"
     assert market.price_score_line(flat(3, price=354_000, area=50)) == "🔴 18% above market for District XIII"
     assert market.price_score_line(flat(4, price=None)) is None
-    assert market.price_score_line(flat(5, district=11)) is None  # no data for XI
+    # no data for XI: compared with all of Budapest instead
+    assert market.price_score_line(flat(5, district=11)) == "🔴 18% above market for all of Budapest"
+    assert market.price_score_line(flat(5, district=11), "uk") == "🔴 Дорого: на 18% дорожче за ринок (весь Будапешт)"
+    assert market.price_score_line(flat(1, price=264_000, area=50), "hu") == "🟢 Jó ár: 12%-kal a piaci ár alatt (XIII. kerület)"
 
 
 async def test_no_score_below_ten_listings(env):

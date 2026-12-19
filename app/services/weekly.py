@@ -13,10 +13,11 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.bot.i18n import t
+from app.bot.ui import district_label, per_m2, per_month
 from app.config import settings
 from app.db.models import Delivery, Listing, User, WeeklyPick, WeeklyVote
 from app.db.session import Session
-from app.parsers.common import ROMAN_BY_NUM
 from app.services.market import MIN_LISTINGS, district_stat, price_per_m2, scam_reasons
 from app.utils import to_local, utcnow
 
@@ -27,10 +28,6 @@ PICKS = 5
 def week_id(dt=None) -> str:
     y, w, _ = to_local(dt or utcnow(), settings.tz).isocalendar()
     return f"{y}-W{w:02d}"
-
-
-def _fmt(n) -> str:
-    return f"{int(round(n)):,}"
 
 
 def below_market(l: Listing) -> float | None:
@@ -62,9 +59,9 @@ async def best_finds(session: AsyncSession, days: int = 7, n: int = PICKS) -> li
     return out[:n]
 
 
-def _line(i: int, l: Listing, below: float | None) -> str:
-    bits = [f"{_fmt(l.price_huf)} HUF/month", f"District {ROMAN_BY_NUM[l.district]}", f"{round(l.area)} m²"]
-    tail = f" · 🟢 {round(below * 100)}% below market" if below and below >= 0.05 else ""
+def _line(i: int, l: Listing, below: float | None, lang: str = "en") -> str:
+    bits = [per_month(l.price_huf, lang), district_label(l.district, lang), f"{round(l.area)} m²"]
+    tail = f" · {t(lang, 'w_below', pct=round(below * 100))}" if below and below >= 0.05 else ""
     return f'{i}. <a href="{escape(l.url, quote=True)}">{" · ".join(bits)}</a>{tail}'
 
 
@@ -80,16 +77,16 @@ async def results(session: AsyncSession, week: str) -> tuple[Listing, int] | Non
     return (l, row[1]) if l else None
 
 
-async def winner_line(session: AsyncSession, week: str) -> str | None:
+async def winner_line(session: AsyncSession, week: str, lang: str = "en") -> str | None:
     r = await results(session, week)
     if not r:
         return None
     l, votes = r
-    return (f"🏆 Last week's winner ({votes} vote{'s' if votes != 1 else ''}): "
-            f"{_line(1, l, below_market(l))[3:]}")
+    return t(lang, "w_winner", n=votes, line=_line(1, l, below_market(l), lang)[3:])
 
 
-async def poll_message(session: AsyncSession, week: str, me: int | None = None) -> tuple[str, InlineKeyboardMarkup] | None:
+async def poll_message(session: AsyncSession, week: str, me: int | None = None,
+                       lang: str = "en") -> tuple[str, InlineKeyboardMarkup] | None:
     pick = await session.get(WeeklyPick, week)
     if not pick or not pick.listing_ids:
         return None
@@ -99,16 +96,16 @@ async def poll_message(session: AsyncSession, week: str, me: int | None = None) 
     )).all())
     mine = await session.scalar(select(WeeklyVote.listing_id).where(
         WeeklyVote.week == week, WeeklyVote.user_id == me)) if me else None
-    lines = ["🏆 <b>Flat of the week</b>", "The best finds of the last 7 days. Vote for your favourite!", ""]
+    lines = [t(lang, "w_title"), t(lang, "w_sub"), ""]
     buttons = []
     for i, l in enumerate(listings, start=1):
         if l is None:
             continue
         votes = counts.get(l.id, 0)
-        lines.append(_line(i, l, below_market(l)) + f" · 🗳 {votes}")
+        lines.append(_line(i, l, below_market(l), lang) + f" · 🗳 {votes}")
         buttons.append(InlineKeyboardButton(text=f"{'✅' if mine == l.id else '🗳'} {i}",
                                             callback_data=f"wv:{week}:{l.id}"))
-    lines += ["", "Voting is open until next Friday. The winner goes into the weekly digest."]
+    lines += ["", t(lang, "w_footer")]
     return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=[buttons])
 
 
@@ -146,10 +143,10 @@ async def post_flat_of_week(bot: Bot) -> int:
                 return 0
             s.add(WeeklyPick(week=week, listing_ids=[l.id for l, _ in finds]))
             await s.flush()
-        winner = await winner_line(s, last_week)
-
         async def build(u: User):
-            msg = await poll_message(s, week, u.id)
+            lang = u.lang or "en"
+            msg = await poll_message(s, week, u.id, lang)
+            winner = await winner_line(s, last_week, lang)
             if msg and winner:
                 return winner + "\n\n" + msg[0], msg[1]
             return msg
@@ -159,7 +156,7 @@ async def post_flat_of_week(bot: Bot) -> int:
     return sent
 
 
-async def median_changes(session: AsyncSession) -> list[str]:
+async def median_changes(session: AsyncSession, lang: str = "en") -> list[str]:
     """Districts where the median HUF/m² moved most: last 7 days vs the 7 days before."""
     now = utcnow()
     rows = (await session.execute(select(Listing.district, Listing.price_huf, Listing.area, Listing.first_seen_at)
@@ -178,36 +175,36 @@ async def median_changes(session: AsyncSession) -> list[str]:
     out = []
     for _, d, m_now, ch in changes[:5]:
         arrow = "▲" if ch > 0.005 else "▼" if ch < -0.005 else "▶"
-        out.append(f"District {ROMAN_BY_NUM[d]}: {_fmt(m_now)} HUF/m² ({arrow} {abs(round(ch * 100))}%)")
+        out.append(f"{district_label(d, lang)}: {per_m2(m_now, lang)} ({arrow} {abs(round(ch * 100))}%)")
     return out
 
 
 async def digest_text(session: AsyncSession, user: User) -> str:
+    lang = user.lang or "en"
     week_ago = utcnow() - timedelta(days=7)
     total = await session.scalar(select(func.count()).select_from(Listing).where(Listing.first_seen_at > week_ago))
     mine = await session.scalar(select(func.count()).select_from(Delivery).where(
         Delivery.user_id == user.id, Delivery.status == "sent", Delivery.sent_at > week_ago))
-    lines = ["📰 <b>Your weekly digest</b>", "",
-             f"🏠 New flats this week: {total or 0}", f"🔔 Sent to you for your filters: {mine or 0}"]
-    changes = await median_changes(session)
-    lines += ["", "📈 <b>Price per m² this week vs last week</b>"]
-    lines += changes or ["Not enough data yet to compare districts."]
+    lines = [t(lang, "d_title"), "", t(lang, "d_new", n=total or 0), t(lang, "d_mine", n=mine or 0)]
+    changes = await median_changes(session, lang)
+    lines += ["", t(lang, "d_changes")]
+    lines += changes or [t(lang, "d_no_changes")]
     finds = await best_finds(session, n=1)
     if finds:
         l, d = finds[0]
-        lines += ["", "💎 <b>Best find of the week</b>", _line(1, l, d)[3:]]
-    winner = await winner_line(session, week_id(utcnow() - timedelta(days=7)))
+        lines += ["", t(lang, "d_best"), _line(1, l, d, lang)[3:]]
+    winner = await winner_line(session, week_id(utcnow() - timedelta(days=7)), lang)
     if winner:
         lines += ["", winner]
     if await session.get(WeeklyPick, week_id()):
-        lines += ["", "🗳 Vote for this week's flat: /week"]
-    lines += ["", "🎮 Test your market sense: /game"]
+        lines += ["", t(lang, "d_vote")]
+    lines += ["", t(lang, "d_game")]
     return "\n".join(lines)
 
 
-def digest_kb() -> InlineKeyboardMarkup:
+def digest_kb(lang: str = "en") -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="🔕 Turn off the weekly digest", callback_data="digest:off"),
+        InlineKeyboardButton(text=t(lang, "d_btn_off"), callback_data="digest:off"),
     ]])
 
 
@@ -216,7 +213,7 @@ async def send_digest(bot: Bot) -> int:
         users = [u for u in await _audience(s) if not u.digest_off]
 
         async def build(u: User):
-            return await digest_text(s, u), digest_kb()
+            return await digest_text(s, u), digest_kb(u.lang or "en")
         sent = await _broadcast(bot, users, build)
         await s.commit()
     log.info("weekly digest sent to %d users", sent)

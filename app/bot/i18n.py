@@ -85,11 +85,11 @@ TEXTS: dict[str, dict[str, str]] = {
             "🏡 <b>BudaFlats</b> — пошук квартир в оренду в Будапешті\n\n"
             "🔗 /links — пошук на alberlet.hu з вашим фільтром\n"
             "🔎 /filters — ваші фільтри\n"
-            "❤️ /saved — My saved\n"
-            "📍 /districts — Districts guide\n"
-            "🎮 /game — flat games · 🏆 /week — flat of the week\n"
-            "💸 /budget — budget calculator · 🏅 /achievements\n"
-            "🤝 /invite — invite a friend · 📰 /digest — weekly digest on/off\n"
+            "❤️ /saved — збережене\n"
+            "📍 /districts — путівник районами\n"
+            "🎮 /game — ігри про квартири · 🏆 /week — квартира тижня\n"
+            "💸 /budget — калькулятор бюджету · 🏅 /achievements — досягнення\n"
+            "🤝 /invite — запросити друга · 📰 /digest — тижневий дайджест\n"
             "⚙️ /settings — мова, нічний режим, пауза\n"
             "{plans}"
             "❓ /help — ця довідка\n\n"
@@ -113,11 +113,11 @@ TEXTS: dict[str, dict[str, str]] = {
             "🏡 <b>BudaFlats</b> — albérletkereső Budapesten\n\n"
             "🔗 /links — keresés az alberlet.hu-n a szűrőddel\n"
             "🔎 /filters — a szűrőid\n"
-            "❤️ /saved — My saved\n"
-            "📍 /districts — Districts guide\n"
-            "🎮 /game — flat games · 🏆 /week — flat of the week\n"
-            "💸 /budget — budget calculator · 🏅 /achievements\n"
-            "🤝 /invite — invite a friend · 📰 /digest — weekly digest on/off\n"
+            "❤️ /saved — mentett lakások\n"
+            "📍 /districts — kerületkalauz\n"
+            "🎮 /game — lakásjátékok · 🏆 /week — a hét lakása\n"
+            "💸 /budget — költségvetés-kalkulátor · 🏅 /achievements — jelvények\n"
+            "🤝 /invite — barát meghívása · 📰 /digest — heti összefoglaló\n"
             "⚙️ /settings — nyelv, éjszakai mód, szünet\n"
             "{plans}"
             "❓ /help — ez a súgó\n\n"
@@ -594,6 +594,10 @@ NUDGES: dict[str, list[str]] = {
         "💌 Hiányzol! Ugorj be, friss lakásaim vannak neked, mielőtt valaki más lecsapja őket 🏃‍♀️💨",
     ],
 }
+
+from app.bot.i18n_extra import EXTRA  # noqa: E402  (texts of the newer features)
+
+TEXTS.update(EXTRA)
 
 
 def t(lang: str | None, key: str, **kwargs) -> str:

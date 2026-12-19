@@ -11,7 +11,8 @@ from aiogram.types import CallbackQuery, Message
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.bot.ui import fmt_thousands
+from app.bot.i18n import t
+from app.bot.ui import district_label, money, per_month
 from app.db.models import User, WeeklyPick, WeeklyVote
 from app.parsers.common import ROMAN_BY_NUM
 from app.services import achievements, currency, market, weekly
@@ -27,13 +28,9 @@ class Budget(StatesGroup):
 # ------------------------------------------------------------------ budget calculator
 
 @router.message(Command("budget"))
-async def cmd_budget(message: Message, state: FSMContext) -> None:
+async def cmd_budget(message: Message, state: FSMContext, lang: str) -> None:
     await state.set_state(Budget.waiting_income)
-    await message.answer(
-        "💸 <b>Budget calculator</b>\nSend your monthly <b>net income</b>, for example <code>900000</code> "
-        "(HUF) or <code>2300 €</code>. I'll show which districts fit your budget, based on the bot's own data.\n"
-        "/cancel to stop."
-    )
+    await message.answer(t(lang, "b_ask"))
 
 
 def parse_income(text: str) -> int | None:
@@ -57,64 +54,55 @@ def parse_income(text: str) -> int | None:
     return huf if huf > 0 else None
 
 
-def budget_text(income: int) -> str:
+def budget_text(income: int, lang: str = "en") -> str:
     budget = income * RENT_SHARE
-    stats = sorted((st for st in market._stats.values() if st.count >= market.MIN_LISTINGS),
-                   key=lambda st: st.median_rent)
-    lines = [f"💸 <b>Your rent budget: about {fmt_thousands(budget)} HUF/month</b>",
-             f"<i>A common rule of thumb: rent at most about a third of your net income "
-             f"({fmt_thousands(income)} HUF).</i>", ""]
+    stats = sorted(market.district_stats(), key=lambda st: st.median_rent)
+    lines = [t(lang, "b_title", b=per_month(budget, lang)), t(lang, "b_rule", i=f"{money(income, lang)} HUF"), ""]
     if not stats:
-        return "\n".join(lines + ["📊 Not enough data yet to compare districts. Try again in a few days."])
+        return "\n".join(lines + [t(lang, "b_no_data")])
     fits = [st for st in stats if st.median_rent <= budget]
     over = [st for st in stats if st.median_rent > budget]
     if fits:
-        lines.append("✅ <b>Districts where the median rent fits:</b>")
-        lines += [f"District {ROMAN_BY_NUM[st.district]} — median {fmt_thousands(st.median_rent)} HUF/month"
+        lines.append(t(lang, "b_fits"))
+        lines += [t(lang, "b_fit_line", d=district_label(st.district, lang), r=per_month(st.median_rent, lang))
                   for st in fits]
     else:
-        lines.append("😕 The median rent is above this budget in every district with enough data. "
-                     "Smaller flats or shared flats can still fit: set a max price in /filters.")
+        lines.append(t(lang, "b_none"))
     if over:
-        lines += ["", "🔺 <b>Above budget (median):</b>",
-                  ", ".join(f"{ROMAN_BY_NUM[st.district]} ({fmt_thousands(st.median_rent)})" for st in over[:8])]
-    lines += ["", f"<i>Medians of the last 30 days, districts with {market.MIN_LISTINGS}+ listings only.</i>",
-              "Set a max price in /filters to get only flats you can afford."]
+        lines += ["", t(lang, "b_over"),
+                  ", ".join(f"{ROMAN_BY_NUM[st.district]} ({money(st.median_rent, lang)})" for st in over[:8])]
+    lines += ["", t(lang, "b_note", n=market.MIN_LISTINGS)]
     return "\n".join(lines)
 
 
 @router.message(Budget.waiting_income, Command("cancel"))
-async def budget_cancel(message: Message, state: FSMContext) -> None:
+async def budget_cancel(message: Message, state: FSMContext, lang: str) -> None:
     await state.clear()
-    await message.answer("OK, cancelled.")
+    await message.answer(t(lang, "b_cancelled"))
 
 
 @router.message(Budget.waiting_income)
-async def budget_income(message: Message, state: FSMContext) -> None:
+async def budget_income(message: Message, state: FSMContext, lang: str) -> None:
     income = parse_income(message.text or "")
     if income is None:
-        await message.answer("Please send a number, for example <code>900000</code> or <code>2300 €</code>.")
+        await message.answer(t(lang, "b_bad"))
         return
     await state.clear()
-    await message.answer(budget_text(income))
+    await message.answer(budget_text(income, lang))
 
 
 # ------------------------------------------------------------------ achievements, invite
 
 @router.message(Command("achievements"))
-async def cmd_achievements(message: Message, user: User, session: AsyncSession) -> None:
-    await message.answer(await achievements.profile_text(session, user))
+async def cmd_achievements(message: Message, user: User, lang: str, session: AsyncSession) -> None:
+    await message.answer(await achievements.profile_text(session, user, lang))
 
 
 @router.message(Command("invite"))
-async def cmd_invite(message: Message, user: User, bot: Bot) -> None:
+async def cmd_invite(message: Message, user: User, lang: str, bot: Bot) -> None:
     me = await bot.me()
     link = f"https://t.me/{me.username}?start=ref_{user.id}"
-    await message.answer(
-        "🤝 <b>Search together!</b>\nSend this link to a friend or flatmate. When they start the bot, "
-        f"you get the «🤝 Better together» achievement.\n\n{link}",
-        disable_web_page_preview=True,
-    )
+    await message.answer(t(lang, "i_text", link=link), disable_web_page_preview=True)
 
 
 async def handle_referral(session: AsyncSession, bot: Bot, user: User, payload: str | None) -> None:
@@ -130,7 +118,7 @@ async def handle_referral(session: AsyncSession, bot: Bot, user: User, payload: 
     user.referred_by = inviter.id
     await session.flush()
     try:
-        await bot.send_message(inviter.id, "🤝 A friend you invited just joined BudaFlats!")
+        await bot.send_message(inviter.id, t(inviter.lang or "en", "i_joined"))
     except Exception:
         pass
     await achievements.grant(session, bot, inviter.id, "inviter")
@@ -139,23 +127,20 @@ async def handle_referral(session: AsyncSession, bot: Bot, user: User, payload: 
 # ------------------------------------------------------------------ flat of the week
 
 @router.message(Command("week"))
-async def cmd_week(message: Message, user: User, session: AsyncSession) -> None:
-    msg = await weekly.poll_message(session, weekly.week_id(), user.id)
+async def cmd_week(message: Message, user: User, lang: str, session: AsyncSession) -> None:
+    msg = await weekly.poll_message(session, weekly.week_id(), user.id, lang)
     if msg is None:
-        await message.answer("🏆 The «Flat of the week» vote starts on Friday evening. Check back then!")
+        await message.answer(t(lang, "w_not_yet"))
         return
     await message.answer(msg[0], reply_markup=msg[1], disable_web_page_preview=True)
 
 
 @router.callback_query(F.data.startswith("wv:"))
-async def cb_vote(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
+async def cb_vote(cq: CallbackQuery, user: User, lang: str, session: AsyncSession) -> None:
     _, week, lid = cq.data.split(":")
     pick = await session.get(WeeklyPick, week)
-    if pick is None or int(lid) not in pick.listing_ids:
-        await cq.answer("This vote is over.", show_alert=True)
-        return
-    if week != weekly.week_id():
-        await cq.answer("This vote is over. The new one: /week", show_alert=True)
+    if pick is None or int(lid) not in pick.listing_ids or week != weekly.week_id():
+        await cq.answer(t(lang, "w_over"), show_alert=True)
         return
     vote = await session.scalar(select(WeeklyVote).where(WeeklyVote.week == week, WeeklyVote.user_id == user.id))
     if vote is None:
@@ -163,8 +148,8 @@ async def cb_vote(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
     else:
         vote.listing_id = int(lid)  # changing your mind is fine
     await session.commit()
-    await cq.answer("🗳 Vote counted!")
-    msg = await weekly.poll_message(session, week, user.id)
+    await cq.answer(t(lang, "w_counted"))
+    msg = await weekly.poll_message(session, week, user.id, lang)
     if msg:
         try:
             await cq.message.edit_text(msg[0], reply_markup=msg[1], disable_web_page_preview=True)
@@ -175,19 +160,15 @@ async def cb_vote(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
 # ------------------------------------------------------------------ weekly digest on/off
 
 @router.callback_query(F.data == "digest:off")
-async def cb_digest_off(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
+async def cb_digest_off(cq: CallbackQuery, user: User, lang: str, session: AsyncSession) -> None:
     user.digest_off = True
     await session.commit()
-    await cq.answer("🔕 Weekly digest turned off")
-    await cq.message.answer("🔕 The weekly digest is off. Turn it back on any time: /digest")
+    await cq.answer(t(lang, "d_off_toast"))
+    await cq.message.answer(t(lang, "d_off"))
 
 
 @router.message(Command("digest"))
-async def cmd_digest(message: Message, user: User, session: AsyncSession) -> None:
+async def cmd_digest(message: Message, user: User, lang: str, session: AsyncSession) -> None:
     user.digest_off = not user.digest_off
     await session.commit()
-    if user.digest_off:
-        await message.answer("🔕 Weekly digest turned off. Send /digest again to turn it on.")
-    else:
-        await message.answer("🔔 Weekly digest is on: every Sunday evening you get prices by district, "
-                             "the best find of the week and more. Send /digest again to turn it off.")
+    await message.answer(t(lang, "d_off" if user.digest_off else "d_on"))

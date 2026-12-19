@@ -23,21 +23,24 @@ log = logging.getLogger("budaflats")
 # (command, description) per language; paid-only commands are shown only with PAYMENTS_ENABLED
 COMMANDS = {
     "uk": [
-        ("links", "🔗 Посилання на квартири"), ("filters", "🔎 Фільтри"), ("saved", "My saved ❤️"), ("districts", "📍 Districts guide"),
-        ("game", "🎮 Flat games"), ("week", "🏆 Flat of the week"), ("budget", "💸 Budget calculator"),
-        ("achievements", "🏆 My achievements"), ("invite", "🤝 Invite a friend"), ("digest", "📰 Weekly digest on/off"),
+        ("links", "🔗 Посилання на квартири"), ("filters", "🔎 Фільтри"), ("saved", "❤️ Збережене"),
+        ("districts", "📍 Путівник районами"), ("game", "🎮 Ігри про квартири"), ("week", "🏆 Квартира тижня"),
+        ("budget", "💸 Калькулятор бюджету"), ("achievements", "🏅 Мої досягнення"), ("invite", "🤝 Запросити друга"),
+        ("digest", "📰 Тижневий дайджест: увімк./вимк."),
         ("settings", "⚙️ Мова, нічний режим, пауза"), ("help", "❓ Допомога"), ("start", "🔄 Почати заново"),
     ],
     "en": [
-        ("links", "🔗 Links to matching flats"), ("filters", "🔎 Filters"), ("saved", "My saved ❤️"), ("districts", "📍 Districts guide"),
-        ("game", "🎮 Flat games"), ("week", "🏆 Flat of the week"), ("budget", "💸 Budget calculator"),
-        ("achievements", "🏆 My achievements"), ("invite", "🤝 Invite a friend"), ("digest", "📰 Weekly digest on/off"),
+        ("links", "🔗 Links to matching flats"), ("filters", "🔎 Filters"), ("saved", "My saved ❤️"),
+        ("districts", "📍 Districts guide"), ("game", "🎮 Flat games"), ("week", "🏆 Flat of the week"),
+        ("budget", "💸 Budget calculator"), ("achievements", "🏅 My achievements"), ("invite", "🤝 Invite a friend"),
+        ("digest", "📰 Weekly digest on/off"),
         ("settings", "⚙️ Language, night mode, pause"), ("help", "❓ Help"), ("start", "🔄 Restart"),
     ],
     "hu": [
-        ("links", "🔗 Linkek a lakásokhoz"), ("filters", "🔎 Szűrők"), ("saved", "My saved ❤️"), ("districts", "📍 Districts guide"),
-        ("game", "🎮 Flat games"), ("week", "🏆 Flat of the week"), ("budget", "💸 Budget calculator"),
-        ("achievements", "🏆 My achievements"), ("invite", "🤝 Invite a friend"), ("digest", "📰 Weekly digest on/off"),
+        ("links", "🔗 Linkek a lakásokhoz"), ("filters", "🔎 Szűrők"), ("saved", "❤️ Mentett lakások"),
+        ("districts", "📍 Kerületkalauz"), ("game", "🎮 Lakásjátékok"), ("week", "🏆 A hét lakása"),
+        ("budget", "💸 Költségvetés-kalkulátor"), ("achievements", "🏅 Jelvényeim"), ("invite", "🤝 Barát meghívása"),
+        ("digest", "📰 Heti összefoglaló be/ki"),
         ("settings", "⚙️ Nyelv, éjszakai mód, szünet"), ("help", "❓ Súgó"), ("start", "🔄 Újrakezdés"),
     ],
 }
@@ -125,6 +128,11 @@ async def main() -> None:
         log.info("Connected to Telegram as @%s", me.username)
         dp = build_dispatcher()
         await set_commands(bot)
+        try:  # price labels need the medians from the first alert on
+            from app.services.market import refresh_medians
+            await refresh_medians()
+        except Exception:
+            log.exception("first median calculation failed; the hourly job will retry")
         sched = build_scheduler(bot)
         sched.start()
         log.info("BudaFlats Alert started; sources: %s", ", ".join(settings.enabled_sources))

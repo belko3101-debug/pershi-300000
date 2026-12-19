@@ -43,6 +43,23 @@ def price_per_m2(price_huf: int | None, area: float | None) -> float | None:
     return price_huf / area
 
 
+CITY = 0  # key of the all-Budapest median in _stats
+
+
+def city_stat() -> DistrictStat | None:
+    st = _stats.get(CITY)
+    return st if st and st.count >= MIN_LISTINGS else None
+
+
+def reference_stat(listing: Listing) -> tuple[DistrictStat | None, bool]:
+    """The median to compare a listing with: its district if it has enough data, else all of Budapest.
+    Returns (stat, is_city)."""
+    st = district_stat(listing.district)
+    if st is not None:
+        return st, False
+    return city_stat(), True
+
+
 def district_stat(district: int | None) -> DistrictStat | None:
     """Median data for a district, only if it has enough listings."""
     st = _stats.get(district) if district else None
@@ -56,8 +73,7 @@ async def refresh_medians() -> dict[int, DistrictStat]:
     async with Session() as s:
         rows = (await s.execute(
             select(Listing.district, Listing.price_huf, Listing.area, Listing.fingerprint)
-            .where(Listing.first_seen_at > since, Listing.district.is_not(None),
-                   Listing.price_huf > 0, Listing.area > 0)
+            .where(Listing.first_seen_at > since, Listing.price_huf > 0, Listing.area > 0)
             .order_by(func.coalesce(Listing.published_at, Listing.first_seen_at).desc())
         )).all()
     seen_fp: set[str] = set()
@@ -67,7 +83,9 @@ async def refresh_medians() -> dict[int, DistrictStat]:
             if fp in seen_fp:
                 continue
             seen_fp.add(fp)
-        by_district.setdefault(district, []).append((price, area))
+        if district:
+            by_district.setdefault(district, []).append((price, area))
+        by_district.setdefault(CITY, []).append((price, area))  # all of Budapest
     _stats = {
         d: DistrictStat(
             district=d, count=len(v),
@@ -75,29 +93,41 @@ async def refresh_medians() -> dict[int, DistrictStat]:
         )
         for d, v in by_district.items()
     }
-    log.info("district medians: %d districts, %d with enough data", len(_stats),
-             sum(1 for st in _stats.values() if st.count >= MIN_LISTINGS))
+    log.info("district medians: %d districts, %d with enough data", len(_stats) - (CITY in _stats),
+             sum(1 for d, st in _stats.items() if d != CITY and st.count >= MIN_LISTINGS))
     return _stats
 
 
-def district_name(district: int) -> str:
-    return f"District {ROMAN_BY_NUM[district]}"
+def district_stats() -> list[DistrictStat]:
+    """Districts (not the city total) with enough data."""
+    return [st for d, st in _stats.items() if d != CITY and st.count >= MIN_LISTINGS]
 
 
-def price_score_line(listing: Listing) -> str | None:
-    """🟢 / 🟡 / 🔴 line for the alert, or None when there is not enough data."""
-    st = district_stat(listing.district)
+def price_diff(listing: Listing) -> tuple[float, bool] | None:
+    """(difference from the median per m², is_city): -0.12 = 12% cheaper. None without data."""
+    st, is_city = reference_stat(listing)
     ppm2 = listing.price_per_m2 or price_per_m2(listing.price_huf, listing.area)
     if st is None or ppm2 is None or st.median_ppm2 <= 0:
         return None
-    diff = (ppm2 - st.median_ppm2) / st.median_ppm2
-    name = district_name(listing.district)
+    return (ppm2 - st.median_ppm2) / st.median_ppm2, is_city
+
+
+def price_score_line(listing: Listing, lang: str = "en") -> str | None:
+    """🟢 / 🟡 / 🔴 line for the alert. Compared with the district when it has 10+ listings,
+    otherwise with all of Budapest; None only when there is no data at all (or no price/size)."""
+    from app.bot.i18n import t
+
+    d = price_diff(listing)
+    if d is None:
+        return None
+    diff, is_city = d
+    place = t(lang, "k_city") if is_city else t(lang, "k_district", d=ROMAN_BY_NUM[listing.district])
     pct = round(abs(diff) * 100)
     if diff <= -FAIR_BAND:
-        return f"🟢 {pct}% below market for {name}"
+        return t(lang, "k_score_below", pct=pct, place=place)
     if diff >= FAIR_BAND:
-        return f"🔴 {pct}% above market for {name}"
-    return f"🟡 Fair price for {name}"
+        return t(lang, "k_score_above", pct=pct, place=place)
+    return t(lang, "k_score_fair", place=place)
 
 
 # Phrases typical of rental scams, in English, Hungarian and Russian (matched case-insensitively)
@@ -121,15 +151,13 @@ SCAM_PHRASES = [
 ]
 _SCAM_RX = re.compile("|".join(re.escape(p) for p in SCAM_PHRASES), re.IGNORECASE)
 
-SCAM_WARNING = "⚠️ Be careful: this listing looks suspicious\nNever pay before you see the flat."
 
 
 def scam_reasons(listing: Listing) -> list[str]:
     """Why a listing looks suspicious; empty list = nothing found. The listing is never hidden."""
     reasons = []
-    st = district_stat(listing.district)
-    ppm2 = listing.price_per_m2 or price_per_m2(listing.price_huf, listing.area)
-    if st and ppm2 is not None and ppm2 <= st.median_ppm2 * (1 - SUSPICIOUS_BELOW):
+    d = price_diff(listing)
+    if d is not None and d[0] <= -SUSPICIOUS_BELOW:
         reasons.append("price far below the district median")
     if not listing.address and not listing.district:
         reasons.append("no address and no district")

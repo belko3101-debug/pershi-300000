@@ -195,27 +195,45 @@ def fmt_thousands(n: int | float) -> str:
     return f"{int(round(n)):,}"  # 270,000
 
 
-def _flat_kind(listing: Listing) -> str:
+def money(n: int | float, lang: str = "en") -> str:
+    """270,000 in English, 270 000 in Ukrainian and Hungarian."""
+    return fmt_thousands(n) if lang == "en" else fmt_int(n)
+
+
+def per_month(n: int | float, lang: str = "en") -> str:
+    return t(lang, "k_per_month", p=money(n, lang))
+
+
+def per_m2(n: int | float, lang: str = "en") -> str:
+    return t(lang, "k_per_m2", p=money(n, lang))
+
+
+def district_label(d: int | None, lang: str = "en") -> str:
+    return t(lang, "k_district", d=ROMAN_BY_NUM[d]) if d in ROMAN_BY_NUM else t(lang, "k_no_district")
+
+
+def flat_kind(listing: Listing, lang: str = "en") -> str:
     if listing.rooms is None:
-        return "Flat"
-    halves = f" + {listing.half_rooms} half" if listing.half_rooms else ""
-    return f"{listing.rooms}{halves}-room flat"
+        return t(lang, "k_flat_any")
+    if listing.half_rooms:
+        return t(lang, "k_flat_half", n=listing.rooms, h=listing.half_rooms)
+    return t(lang, "k_flat", n=listing.rooms)
 
 
 def _alert_caption(listing: Listing, lang: str, filter_name: str | None) -> str:
     """The alert: kind and district, price and size, price score, scam warning, then the details."""
-    from app.services.market import SCAM_WARNING, price_score_line, scam_reasons
+    from app.services.market import price_score_line, scam_reasons
 
-    where = (f"District {ROMAN_BY_NUM[listing.district]}" if listing.district in ROMAN_BY_NUM
-             else escape(listing.address or "District not specified"))
-    lines = [f"🏠 <b>{_flat_kind(listing)} · {where}</b>"]
-    price = f"{fmt_thousands(listing.price_huf)} HUF/month" if listing.price_huf else "Price on request"
+    where = (district_label(listing.district, lang) if listing.district in ROMAN_BY_NUM
+             else escape(listing.address or t(lang, "k_no_district")))
+    lines = [f"🏠 <b>{flat_kind(listing, lang)} · {where}</b>"]
+    price = per_month(listing.price_huf, lang) if listing.price_huf else t(lang, "k_price_request")
     lines.append(f"💰 {price}" + (f" · {fmt_int(listing.area)} m²" if listing.area else ""))
-    score = price_score_line(listing)
+    score = price_score_line(listing, lang)
     if score:
         lines.append(score)
     if scam_reasons(listing):
-        lines.append(SCAM_WARNING)
+        lines.append(t(lang, "k_scam"))
     # the rest of the old card, so nothing that was shown before is lost
     lines.append("")
     if listing.title:
@@ -283,17 +301,14 @@ def legacy_listing_caption(listing: Listing, lang: str, filter_name: str | None 
     return "\n".join(lines)
 
 
-BTN_SAVE, BTN_SAVED, BTN_TEMPLATE, BTN_OPEN = "❤️ Save", "✅ Saved", "✉️ Message template", "Open listing"
-
-
 def listing_kb(listing: Listing, lang: str, is_fav: bool = False) -> InlineKeyboardMarkup:
     """[Open listing] [❤️ Save] [✉️ Message template], then 🙈 Hide similar. Old buttons on error."""
     try:
-        save = (InlineKeyboardButton(text=BTN_SAVED, callback_data=f"unfav:{listing.id}") if is_fav
-                else InlineKeyboardButton(text=BTN_SAVE, callback_data=f"fav:{listing.id}"))
+        save = (InlineKeyboardButton(text=t(lang, "k_btn_saved"), callback_data=f"unfav:{listing.id}") if is_fav
+                else InlineKeyboardButton(text=t(lang, "k_btn_save"), callback_data=f"fav:{listing.id}"))
         return InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text=BTN_OPEN, url=listing.url), save,
-             InlineKeyboardButton(text=BTN_TEMPLATE, callback_data=f"tpl:{listing.id}")],
+            [InlineKeyboardButton(text=t(lang, "k_btn_open"), url=listing.url), save,
+             InlineKeyboardButton(text=t(lang, "k_btn_template"), callback_data=f"tpl:{listing.id}")],
             [InlineKeyboardButton(text=t(lang, "btn_hide"), callback_data=f"hide:{listing.id}")],
         ])
     except Exception:
