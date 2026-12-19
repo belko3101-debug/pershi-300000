@@ -78,6 +78,12 @@ async def run_source(parser: BaseParser, bot: Bot | None) -> int:
                     except ParserError as e:
                         log.info("%s: detail fetch failed for %s: %s", parser.name, it.url, e)
         stored = await _store_and_queue(parser.name, new_items)
+        try:  # price drops of known listings (saved ones get a message); never breaks scraping
+            from app.services.watch import check_price_changes
+            new_ids = {i.external_id for i in new_items}
+            await check_price_changes(parser.name, [i for i in items if i.external_id not in new_ids], bot)
+        except Exception:
+            log.exception("%s: price change check failed", parser.name)
     except (BlockedError, LayoutError, ParserError) as e:
         await _record_failure(parser, e, bot)
         return 0

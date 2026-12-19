@@ -28,7 +28,8 @@ def next_nudge_time(now: datetime | None = None) -> datetime:
 
 def nudge_kb(lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=t(lang, "btn_nudge"), callback_data="nudge:go")],
+        [InlineKeyboardButton(text=t(lang, "btn_nudge"), callback_data="nudge:go"),
+         InlineKeyboardButton(text="🎮 Quick game", callback_data="g:price")],
     ])
 
 

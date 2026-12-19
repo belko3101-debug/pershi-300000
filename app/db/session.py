@@ -42,6 +42,10 @@ _ADDED_COLUMNS = [
     ("listings", "description", "TEXT"),
     ("listings", "photo_count", "INTEGER"),
     ("listings", "price_per_m2", "FLOAT"),
+    ("users", "referred_by", "BIGINT"),
+    ("users", "digest_off", "BOOLEAN"),
+    ("favorites", "checked_at", "TIMESTAMP"),
+    ("favorites", "gone", "BOOLEAN"),
 ]
 
 

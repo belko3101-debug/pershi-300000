@@ -9,10 +9,10 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import and_, delete, not_, select
 
 from app.config import settings
-from app.db.models import Delivery, Favorite, Listing
+from app.db.models import Delivery, Favorite, GameAnswer, Listing
 from app.db.session import Session
 from app.parsers import get_parsers
-from app.services import currency, market
+from app.services import currency, market, watch, weekly
 from app.services.expiry import check_expirations
 from app.services.notifier import dispatch
 from app.services.nudge import send_nudges
@@ -27,6 +27,7 @@ async def cleanup() -> None:
     cutoff = utcnow() - timedelta(days=30)
     async with Session() as s:
         await s.execute(delete(Delivery).where(Delivery.due_at < cutoff, Delivery.status != "pending"))
+        await s.execute(delete(GameAnswer).where(GameAnswer.created_at < cutoff))
         faved = select(Favorite.listing_id)
         pending = select(Delivery.listing_id)
         await s.execute(delete(Listing).where(and_(
@@ -53,5 +54,12 @@ def build_scheduler(bot: Bot) -> AsyncIOScheduler:
                   max_instances=1, coalesce=True)
     sched.add_job(market.refresh_medians, "interval", id="medians", hours=1, next_run_time=now,
                   max_instances=1, coalesce=True)
+    sched.add_job(watch.check_saved_available, "interval", args=[bot], id="still_available", hours=3,
+                  max_instances=1, coalesce=True)
+    # weekly: Flat of the week on Friday, the digest on Sunday (Budapest time)
+    sched.add_job(weekly.post_flat_of_week, "cron", args=[bot], id="flat_of_week", day_of_week="fri",
+                  hour=18, minute=7, timezone=settings.tz, max_instances=1, coalesce=True)
+    sched.add_job(weekly.send_digest, "cron", args=[bot], id="digest", day_of_week="sun",
+                  hour=18, minute=13, timezone=settings.tz, max_instances=1, coalesce=True)
     sched.add_job(cleanup, "interval", id="cleanup", hours=24)
     return sched

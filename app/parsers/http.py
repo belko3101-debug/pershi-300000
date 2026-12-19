@@ -76,6 +76,22 @@ class PoliteClient:
             raise ParserError(f"HTTP {resp.status_code} for {url}")
         return resp.text
 
+    async def page_status(self, url: str) -> tuple[int, str]:
+        """(HTTP status, final URL after redirects) of a page; network errors raise ParserError."""
+        from app.parsers.base import BlockedError, ParserError
+
+        async with self._lock:
+            if not self._first:
+                await asyncio.sleep(random.uniform(self.delay_min, self.delay_max))
+            self._first = False
+            try:
+                resp = await self._client.get(url)
+            except httpx.HTTPError as e:
+                raise ParserError(f"network error for {url}: {e!r}") from e
+        if looks_like_challenge(resp):
+            raise BlockedError(f"anti-bot challenge (HTTP {resp.status_code}) at {url}")
+        return resp.status_code, str(resp.url)
+
     async def aclose(self) -> None:
         await self._client.aclose()
 

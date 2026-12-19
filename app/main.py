@@ -12,7 +12,7 @@ from aiogram.exceptions import TelegramConflictError, TelegramUnauthorizedError
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import BotCommand, BotCommandScopeChat
 
-from app.bot.handlers import admin, common, districts, filters, listings, payments
+from app.bot.handlers import admin, common, districts, extras, filters, game, listings, payments
 from app.bot.middlewares import DbUserMiddleware
 from app.config import settings
 from app.db.session import init_db
@@ -24,14 +24,20 @@ log = logging.getLogger("budaflats")
 COMMANDS = {
     "uk": [
         ("links", "🔗 Посилання на квартири"), ("filters", "🔎 Фільтри"), ("saved", "My saved ❤️"), ("districts", "📍 Districts guide"),
+        ("game", "🎮 Flat games"), ("week", "🏆 Flat of the week"), ("budget", "💸 Budget calculator"),
+        ("achievements", "🏆 My achievements"), ("invite", "🤝 Invite a friend"), ("digest", "📰 Weekly digest on/off"),
         ("settings", "⚙️ Мова, нічний режим, пауза"), ("help", "❓ Допомога"), ("start", "🔄 Почати заново"),
     ],
     "en": [
         ("links", "🔗 Links to matching flats"), ("filters", "🔎 Filters"), ("saved", "My saved ❤️"), ("districts", "📍 Districts guide"),
+        ("game", "🎮 Flat games"), ("week", "🏆 Flat of the week"), ("budget", "💸 Budget calculator"),
+        ("achievements", "🏆 My achievements"), ("invite", "🤝 Invite a friend"), ("digest", "📰 Weekly digest on/off"),
         ("settings", "⚙️ Language, night mode, pause"), ("help", "❓ Help"), ("start", "🔄 Restart"),
     ],
     "hu": [
         ("links", "🔗 Linkek a lakásokhoz"), ("filters", "🔎 Szűrők"), ("saved", "My saved ❤️"), ("districts", "📍 Districts guide"),
+        ("game", "🎮 Flat games"), ("week", "🏆 Flat of the week"), ("budget", "💸 Budget calculator"),
+        ("achievements", "🏆 My achievements"), ("invite", "🤝 Invite a friend"), ("digest", "📰 Weekly digest on/off"),
         ("settings", "⚙️ Nyelv, éjszakai mód, szünet"), ("help", "❓ Súgó"), ("start", "🔄 Újrakezdés"),
     ],
 }
@@ -53,7 +59,7 @@ def build_dispatcher() -> Dispatcher:
     dp = Dispatcher(storage=MemoryStorage())
     dp.update.outer_middleware(DbUserMiddleware())
     dp.include_routers(admin.router, common.router, filters.router, listings.router, districts.router,
-                       payments.router)
+                       game.router, extras.router, payments.router)
     dp.include_router(common.fallback_router)
     return dp
 

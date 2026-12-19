@@ -4,7 +4,8 @@ from __future__ import annotations
 from datetime import timedelta
 
 from aiogram import F, Router
-from aiogram.filters import Command, CommandStart
+from aiogram import Bot
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,7 +20,13 @@ router = Router(name="common")
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message, user: User, lang: str) -> None:
+async def cmd_start(message: Message, user: User, lang: str, session: AsyncSession, bot: Bot,
+                    command: CommandObject) -> None:
+    try:  # invite links: /start ref_<id>
+        from app.bot.handlers.extras import handle_referral
+        await handle_referral(session, bot, user, command.args)
+    except Exception:
+        pass
     if user.lang is None:
         await message.answer(t(lang, "choose_lang"), reply_markup=lang_kb(onboarding=True))
         return

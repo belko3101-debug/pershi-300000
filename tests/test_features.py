@@ -166,13 +166,15 @@ async def test_message_template(env):
         s.add_all([a, b])
         await s.commit()
     await dp.feed_update(bot, cb_update(U, f"tpl:{a.id}"))
-    m = sess.by_name("SendMessage")[-1]
+    assert "First contact" in sess.by_name("SendMessage")[-1].text  # achievement on the first template
+    m = [c for c in sess.by_name("SendMessage") if "Message to the owner" in c.text][-1]
     assert "<pre>Hello! I saw your flat in District XIII for 270,000 HUF/month. Is it still available?" in m.text
     assert "a XIII. kerületben lévő lakásról, havi 270 000 Ft-ért." in m.text
     assert m.reply_markup.inline_keyboard[0][0].text == "Open listing"
     assert m.reply_markup.inline_keyboard[0][0].url == a.url
     await dp.feed_update(bot, cb_update(U, f"tpl:{b.id}"))
     m = sess.by_name("SendMessage")[-1]
+    assert "Message to the owner" in m.text  # no second achievement message
     assert "I saw your flat at Bánát utca, XI. kerület for 280,000 HUF/month." in m.text
     assert "a lakásról (Bánát utca, XI. kerület), havi 280 000 Ft-ért." in m.text
 
