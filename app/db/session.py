@@ -36,7 +36,13 @@ Session = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession
 
 # Columns added after the first release: (table, column, SQL type). create_all does not add
 # columns to existing tables, so they are added here on start.
-_ADDED_COLUMNS = [("users", "next_nudge_at", "TIMESTAMP")]
+_ADDED_COLUMNS = [
+    ("users", "next_nudge_at", "TIMESTAMP"),
+    ("listings", "address", "TEXT"),
+    ("listings", "description", "TEXT"),
+    ("listings", "photo_count", "INTEGER"),
+    ("listings", "price_per_m2", "FLOAT"),
+]
 
 
 def _add_missing_columns(conn) -> None:
@@ -53,3 +59,8 @@ async def init_db() -> None:
         await conn.run_sync(_add_missing_columns)
         # Russian was removed from the bot: Russian-speaking users get Ukrainian
         await conn.execute(text("UPDATE users SET lang = 'uk' WHERE lang = 'ru'"))
+        # price per m² for listings stored before that column existed
+        await conn.execute(text(
+            "UPDATE listings SET price_per_m2 = price_huf * 1.0 / area "
+            "WHERE price_per_m2 IS NULL AND price_huf > 0 AND area > 0"
+        ))

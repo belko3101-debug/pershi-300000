@@ -18,6 +18,7 @@ from app.db.models import Delivery, Filter, HiddenRule, Listing, ParserStatus, U
 from app.db.session import Session
 from app.parsers import BaseParser, BlockedError, LayoutError, ListingData, ParserError
 from app.parsers.http import PoliteClient
+from app.services.market import price_per_m2
 from app.services.matching import matches_filter, matches_hidden
 from app.services.subscription import delivery_delay, is_premium
 from app.utils import utcnow
@@ -31,6 +32,8 @@ def _to_model(d: ListingData) -> Listing:
         price_huf=d.price_huf, district=d.district, rooms=d.rooms, half_rooms=d.half_rooms,
         area=d.area, photo_url=d.photo_url, furnished=d.furnished, pets=d.pets,
         published_at=d.published_at, first_seen_at=utcnow(), fingerprint=d.fingerprint(),
+        address=d.address, description=d.description, photo_count=d.photo_count,
+        price_per_m2=price_per_m2(d.price_huf, d.area),
     )
 
 

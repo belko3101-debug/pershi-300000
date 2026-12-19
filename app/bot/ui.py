@@ -1,6 +1,7 @@
 """Message texts and inline keyboards built from DB objects."""
 from __future__ import annotations
 
+import logging
 from html import escape
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -13,6 +14,7 @@ from app.parsers.common import ROMAN_BY_NUM
 from app.services.currency import huf_to_eur
 from app.utils import to_local
 
+log = logging.getLogger(__name__)
 SOURCE_NAMES = {"alberlet": "alberlet.hu"}
 
 PRICE_PRESETS = {
@@ -189,7 +191,58 @@ def confirm_delete_kb(f: Filter, lang: str) -> InlineKeyboardMarkup:
 
 # ------------------------------------------------------------------ listing card
 
+def fmt_thousands(n: int | float) -> str:
+    return f"{int(round(n)):,}"  # 270,000
+
+
+def _flat_kind(listing: Listing) -> str:
+    if listing.rooms is None:
+        return "Flat"
+    halves = f" + {listing.half_rooms} half" if listing.half_rooms else ""
+    return f"{listing.rooms}{halves}-room flat"
+
+
+def _alert_caption(listing: Listing, lang: str, filter_name: str | None) -> str:
+    """The alert: kind and district, price and size, price score, scam warning, then the details."""
+    from app.services.market import SCAM_WARNING, price_score_line, scam_reasons
+
+    where = (f"District {ROMAN_BY_NUM[listing.district]}" if listing.district in ROMAN_BY_NUM
+             else escape(listing.address or "District not specified"))
+    lines = [f"🏠 <b>{_flat_kind(listing)} · {where}</b>"]
+    price = f"{fmt_thousands(listing.price_huf)} HUF/month" if listing.price_huf else "Price on request"
+    lines.append(f"💰 {price}" + (f" · {fmt_int(listing.area)} m²" if listing.area else ""))
+    score = price_score_line(listing)
+    if score:
+        lines.append(score)
+    if scam_reasons(listing):
+        lines.append(SCAM_WARNING)
+    # the rest of the old card, so nothing that was shown before is lost
+    lines.append("")
+    if listing.title:
+        lines.append(f"📍 {escape(listing.title[:150])}")
+    extras = []
+    if listing.furnished is not None:
+        extras.append(t(lang, "card_furnished" if listing.furnished else "card_unfurnished"))
+    if listing.pets is not None:
+        extras.append(t(lang, "card_pets" if listing.pets else "card_no_pets"))
+    if extras:
+        lines.append(" · ".join(extras))
+    when = listing.published_at or listing.first_seen_at
+    src = SOURCE_NAMES.get(listing.source, listing.source)
+    lines.append(f"🕒 {fmt_dt(when, lang)} · 🌐 {src}" + (f" · «{escape(filter_name)}»" if filter_name else ""))
+    return "\n".join(lines)
+
+
 def listing_caption(listing: Listing, lang: str, filter_name: str | None = None) -> str:
+    """The alert text. If the new format fails for any reason, the old card is sent instead."""
+    try:
+        return _alert_caption(listing, lang, filter_name)
+    except Exception:
+        log.exception("new alert format failed for listing %s, using the old one", listing.id)
+        return legacy_listing_caption(listing, lang, filter_name)
+
+
+def legacy_listing_caption(listing: Listing, lang: str, filter_name: str | None = None) -> str:
     """Card: title, price, then the key facts on two short lines, then date and source."""
     title = escape(listing.title[:150]) if listing.title else t(lang, "card_apartment")
     lines = [f"🏠 <b>{title}</b>", ""]
@@ -230,7 +283,25 @@ def listing_caption(listing: Listing, lang: str, filter_name: str | None = None)
     return "\n".join(lines)
 
 
+BTN_SAVE, BTN_SAVED, BTN_TEMPLATE, BTN_OPEN = "❤️ Save", "✅ Saved", "✉️ Message template", "Open listing"
+
+
 def listing_kb(listing: Listing, lang: str, is_fav: bool = False) -> InlineKeyboardMarkup:
+    """[Open listing] [❤️ Save] [✉️ Message template], then 🙈 Hide similar. Old buttons on error."""
+    try:
+        save = (InlineKeyboardButton(text=BTN_SAVED, callback_data=f"unfav:{listing.id}") if is_fav
+                else InlineKeyboardButton(text=BTN_SAVE, callback_data=f"fav:{listing.id}"))
+        return InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text=BTN_OPEN, url=listing.url), save,
+             InlineKeyboardButton(text=BTN_TEMPLATE, callback_data=f"tpl:{listing.id}")],
+            [InlineKeyboardButton(text=t(lang, "btn_hide"), callback_data=f"hide:{listing.id}")],
+        ])
+    except Exception:
+        log.exception("new alert buttons failed for listing %s, using the old ones", listing.id)
+        return legacy_listing_kb(listing, lang, is_fav)
+
+
+def legacy_listing_kb(listing: Listing, lang: str, is_fav: bool = False) -> InlineKeyboardMarkup:
     fav_btn = (
         InlineKeyboardButton(text=t(lang, "btn_unfav"), callback_data=f"unfav:{listing.id}")
         if is_fav

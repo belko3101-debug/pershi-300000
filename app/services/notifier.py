@@ -13,7 +13,7 @@ from aiogram.exceptions import (
 )
 from sqlalchemy import select, update
 
-from app.bot.ui import listing_caption, listing_kb
+from app.bot.ui import legacy_listing_caption, legacy_listing_kb, listing_caption, listing_kb
 from app.config import settings
 from app.db.models import Delivery, Filter, Listing, User
 from app.db.session import Session
@@ -39,10 +39,7 @@ def night_end_utc(now_utc: datetime | None = None) -> datetime:
     return from_local(end, settings.tz)
 
 
-async def send_listing(bot: Bot, user: User, listing: Listing, filter_name: str | None) -> None:
-    lang = user.lang or "en"
-    caption = listing_caption(listing, lang, filter_name)
-    kb = listing_kb(listing, lang)
+async def _send_card(bot: Bot, user: User, listing: Listing, caption: str, kb) -> None:
     if listing.photo_url:
         try:
             await bot.send_photo(user.id, listing.photo_url, caption=caption, reply_markup=kb)
@@ -50,6 +47,19 @@ async def send_listing(bot: Bot, user: User, listing: Listing, filter_name: str 
         except TelegramBadRequest as e:  # bad/unreachable photo -> text only
             log.info("photo failed for listing %s: %s", listing.id, e)
     await bot.send_message(user.id, caption, reply_markup=kb, disable_web_page_preview=False)
+
+
+async def send_listing(bot: Bot, user: User, listing: Listing, filter_name: str | None) -> None:
+    lang = user.lang or "en"
+    try:
+        caption = listing_caption(listing, lang, filter_name)
+        kb = listing_kb(listing, lang)
+        await _send_card(bot, user, listing, caption, kb)
+    except TelegramBadRequest as e:
+        # Telegram refused the new format (too long, bad markup...): send the old card instead
+        log.warning("new alert format refused for listing %s: %s; sending the old one", listing.id, e)
+        await _send_card(bot, user, listing, legacy_listing_caption(listing, lang, filter_name),
+                         legacy_listing_kb(listing, lang))
 
 
 async def dispatch(bot: Bot) -> int:
