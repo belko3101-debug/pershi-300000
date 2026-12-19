@@ -14,6 +14,7 @@ from app.bot.i18n import t
 from app.bot.ui import BTN_OPEN, fmt_int, fmt_thousands, listing_kb
 from app.db.models import Delivery, Favorite, HiddenRule, Listing, User
 from app.parsers.common import ROMAN_BY_NUM
+from app.services import achievements, market
 
 router = Router(name="listings")
 PAGE = 8
@@ -33,6 +34,9 @@ async def cb_listing(cq: CallbackQuery, user: User, lang: str, session: AsyncSes
         )
         if not exists:
             session.add(Favorite(user_id=user.id, listing_id=listing.id))
+            await session.flush()
+            score = market.price_score_line(listing) or ""
+            await achievements.after_save(session, cq.bot, user.id, green=score.startswith("🟢"))
         await session.commit()
         await cq.answer("❤️ Saved. See all: /saved")
         await cq.message.edit_reply_markup(reply_markup=listing_kb(listing, lang, is_fav=True))
@@ -121,7 +125,7 @@ async def cb_favorites(cq: CallbackQuery, user: User, lang: str, session: AsyncS
 
 # ------------------------------------------------------------------ /saved
 
-def saved_text(rows: list[Listing]) -> str:
+def saved_text(rows: list[Listing], gone: set[int] | None = None) -> str:
     if not rows:
         return "❤️ <b>My saved</b>\n\nNothing saved yet. Tap «❤️ Save» under any alert."
     lines = [f"❤️ <b>My saved</b> ({len(rows)}, newest first)", ""]
@@ -129,19 +133,21 @@ def saved_text(rows: list[Listing]) -> str:
         price = f"{fmt_thousands(l.price_huf)} HUF/month" if l.price_huf else "price on request"
         district = f"District {ROMAN_BY_NUM[l.district]}" if l.district in ROMAN_BY_NUM else "district not specified"
         size = f"{fmt_int(l.area)} m²" if l.area else "size not specified"
-        lines.append(f"{i}. {price} · {district} · {size}")
+        mark = " · 😢 no longer on the site" if gone and l.id in gone else ""
+        lines.append(f"{i}. {price} · {district} · {size}{mark}")
         lines.append(f'<a href="{escape(l.url, quote=True)}">Open listing</a>')
     return "\n".join(lines)
 
 
 @router.message(Command("saved"))
 async def cmd_saved(message: Message, user: User, session: AsyncSession) -> None:
-    rows = (await session.scalars(
-        select(Listing).join(Favorite, Favorite.listing_id == Listing.id)
+    rows = (await session.execute(
+        select(Listing, Favorite.gone).join(Favorite, Favorite.listing_id == Listing.id)
         .where(Favorite.user_id == user.id).order_by(Favorite.created_at.desc(), Favorite.id.desc())
         .limit(SAVED_MAX)
     )).all()
-    await message.answer(saved_text(list(rows)), disable_web_page_preview=True)
+    gone = {l.id for l, g in rows if g}
+    await message.answer(saved_text([l for l, _ in rows], gone), disable_web_page_preview=True)
 
 
 # ------------------------------------------------------------------ message to the owner
@@ -176,7 +182,7 @@ def owner_message(listing: Listing) -> tuple[str, str]:
 
 
 @router.callback_query(F.data.startswith("tpl:"))
-async def cb_template(cq: CallbackQuery, session: AsyncSession) -> None:
+async def cb_template(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
     listing = await session.get(Listing, int(cq.data.split(":")[1]))
     if listing is None:
         await cq.answer("This listing is no longer available", show_alert=True)
@@ -189,3 +195,5 @@ async def cb_template(cq: CallbackQuery, session: AsyncSession) -> None:
     kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=BTN_OPEN, url=listing.url)]])
     await cq.answer()
     await cq.message.answer(text, reply_markup=kb)
+    await achievements.grant(session, cq.bot, user.id, "first_template")
+    await session.commit()

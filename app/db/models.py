@@ -47,6 +47,8 @@ class User(Base):
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False)  # user blocked the bot
     # When to send the next "come back" reminder; pushed forward on every action of the user
     next_nudge_at: Mapped[datetime | None] = mapped_column(DateTime)
+    referred_by: Mapped[int | None] = mapped_column(BigInteger)  # who invited this user
+    digest_off: Mapped[bool | None] = mapped_column(Boolean, default=False)  # weekly digest turned off
 
 
 class Filter(Base):
@@ -125,6 +127,9 @@ class Favorite(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     listing_id: Mapped[int] = mapped_column(ForeignKey("listings.id", ondelete="CASCADE"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    # "Still available?" check of saved listings
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime)
+    gone: Mapped[bool | None] = mapped_column(Boolean, default=False)
 
 
 class HiddenRule(Base):
@@ -167,3 +172,62 @@ class ParserStatus(Base):
     last_error: Mapped[str | None] = mapped_column(Text)
     consecutive_failures: Mapped[int] = mapped_column(Integer, default=0)
     alerted: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class GameStats(Base):
+    """Points and records in the mini games."""
+
+    __tablename__ = "game_stats"
+
+    user_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    points: Mapped[int] = mapped_column(Integer, default=0)
+    games: Mapped[int] = mapped_column(Integer, default=0)
+    correct: Mapped[int] = mapped_column(Integer, default=0)
+    day: Mapped[str | None] = mapped_column(String(10))  # Budapest date of day_points
+    day_points: Mapped[int] = mapped_column(Integer, default=0)
+    hl_streak: Mapped[int] = mapped_column(Integer, default=0)  # "Higher or lower" streak now
+    hl_best: Mapped[int] = mapped_column(Integer, default=0)
+    scam_solved: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class GameAnswer(Base):
+    """One answer per question message, so a round can't be scored twice."""
+
+    __tablename__ = "game_answers"
+    __table_args__ = (UniqueConstraint("user_id", "message_id", name="uq_game_answer"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger)
+    message_id: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Achievement(Base):
+    __tablename__ = "achievements"
+    __table_args__ = (UniqueConstraint("user_id", "code", name="uq_achievement"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    code: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class WeeklyPick(Base):
+    """"Flat of the week" candidates for one week (ISO week, e.g. 2026-W51)."""
+
+    __tablename__ = "weekly_picks"
+
+    week: Mapped[str] = mapped_column(String(10), primary_key=True)
+    listing_ids: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class WeeklyVote(Base):
+    __tablename__ = "weekly_votes"
+    __table_args__ = (UniqueConstraint("week", "user_id", name="uq_weekly_vote"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    week: Mapped[str] = mapped_column(String(10), index=True)
+    user_id: Mapped[int] = mapped_column(BigInteger)
+    listing_id: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
