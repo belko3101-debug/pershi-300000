@@ -11,7 +11,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.i18n import t
-from app.bot.ui import BTN_OPEN, fmt_int, fmt_thousands, listing_kb
+from app.bot.ui import district_label, fmt_int, fmt_thousands, listing_kb, per_month
 from app.db.models import Delivery, Favorite, HiddenRule, Listing, User
 from app.parsers.common import ROMAN_BY_NUM
 from app.services import achievements, market
@@ -26,7 +26,7 @@ async def cb_listing(cq: CallbackQuery, user: User, lang: str, session: AsyncSes
     action, lid = cq.data.split(":")
     listing = await session.get(Listing, int(lid))
     if listing is None:
-        await cq.answer("—")
+        await cq.answer(t(lang, "expired_listing"))
         return
     if action == "fav":
         exists = await session.scalar(
@@ -35,17 +35,18 @@ async def cb_listing(cq: CallbackQuery, user: User, lang: str, session: AsyncSes
         if not exists:
             session.add(Favorite(user_id=user.id, listing_id=listing.id))
             await session.flush()
-            score = market.price_score_line(listing) or ""
-            await achievements.after_save(session, cq.bot, user.id, green=score.startswith("🟢"))
+            diff = market.price_diff(listing)
+            green = diff is not None and diff[0] <= -market.FAIR_BAND
+            await achievements.after_save(session, cq.bot, user.id, green=green, lang=lang)
         await session.commit()
-        await cq.answer("❤️ Saved. See all: /saved")
+        await cq.answer(t(lang, "k_saved_toast"))
         await cq.message.edit_reply_markup(reply_markup=listing_kb(listing, lang, is_fav=True))
     elif action == "unfav":
         await session.execute(
             delete(Favorite).where(Favorite.user_id == user.id, Favorite.listing_id == listing.id)
         )
         await session.commit()
-        await cq.answer("Removed from saved")
+        await cq.answer(t(lang, "fav_removed"))
         await cq.message.edit_reply_markup(reply_markup=listing_kb(listing, lang, is_fav=False))
     else:  # hide similar
         session.add(HiddenRule(
@@ -125,29 +126,28 @@ async def cb_favorites(cq: CallbackQuery, user: User, lang: str, session: AsyncS
 
 # ------------------------------------------------------------------ /saved
 
-def saved_text(rows: list[Listing], gone: set[int] | None = None) -> str:
+def saved_text(rows: list[Listing], gone: set[int] | None = None, lang: str = "en") -> str:
     if not rows:
-        return "❤️ <b>My saved</b>\n\nNothing saved yet. Tap «❤️ Save» under any alert."
-    lines = [f"❤️ <b>My saved</b> ({len(rows)}, newest first)", ""]
+        return t(lang, "sv_empty")
+    lines = [t(lang, "sv_title", n=len(rows)), ""]
     for i, l in enumerate(rows, start=1):
-        price = f"{fmt_thousands(l.price_huf)} HUF/month" if l.price_huf else "price on request"
-        district = f"District {ROMAN_BY_NUM[l.district]}" if l.district in ROMAN_BY_NUM else "district not specified"
-        size = f"{fmt_int(l.area)} m²" if l.area else "size not specified"
-        mark = " · 😢 no longer on the site" if gone and l.id in gone else ""
-        lines.append(f"{i}. {price} · {district} · {size}{mark}")
-        lines.append(f'<a href="{escape(l.url, quote=True)}">Open listing</a>')
+        price = per_month(l.price_huf, lang) if l.price_huf else t(lang, "k_price_request")
+        size = f"{fmt_int(l.area)} m²" if l.area else t(lang, "sv_no_size")
+        mark = t(lang, "sv_gone") if gone and l.id in gone else ""
+        lines.append(f"{i}. {price} · {district_label(l.district, lang)} · {size}{mark}")
+        lines.append(f'<a href="{escape(l.url, quote=True)}">{t(lang, "k_btn_open")}</a>')
     return "\n".join(lines)
 
 
 @router.message(Command("saved"))
-async def cmd_saved(message: Message, user: User, session: AsyncSession) -> None:
+async def cmd_saved(message: Message, user: User, lang: str, session: AsyncSession) -> None:
     rows = (await session.execute(
         select(Listing, Favorite.gone).join(Favorite, Favorite.listing_id == Listing.id)
         .where(Favorite.user_id == user.id).order_by(Favorite.created_at.desc(), Favorite.id.desc())
         .limit(SAVED_MAX)
     )).all()
     gone = {l.id for l, g in rows if g}
-    await message.answer(saved_text([l for l, _ in rows], gone), disable_web_page_preview=True)
+    await message.answer(saved_text([l for l, _ in rows], gone, lang), disable_web_page_preview=True)
 
 
 # ------------------------------------------------------------------ message to the owner
@@ -182,18 +182,19 @@ def owner_message(listing: Listing) -> tuple[str, str]:
 
 
 @router.callback_query(F.data.startswith("tpl:"))
-async def cb_template(cq: CallbackQuery, user: User, session: AsyncSession) -> None:
+async def cb_template(cq: CallbackQuery, user: User, lang: str, session: AsyncSession) -> None:
     listing = await session.get(Listing, int(cq.data.split(":")[1]))
     if listing is None:
-        await cq.answer("This listing is no longer available", show_alert=True)
+        await cq.answer(t(lang, "expired_listing"), show_alert=True)
         return
     en, hu = owner_message(listing)
+    # the texts for the owner stay in English and Hungarian: the landlord reads them
     text = (
-        "✉️ <b>Message to the owner</b>\nTap a block to copy it.\n\n"
-        f"🇬🇧 English:\n<pre>{escape(en)}</pre>\n\n🇭🇺 Hungarian:\n<pre>{escape(hu)}</pre>"
+        f"{t(lang, 'tpl_title')}\n\n"
+        f"{t(lang, 'tpl_en')}\n<pre>{escape(en)}</pre>\n\n{t(lang, 'tpl_hu')}\n<pre>{escape(hu)}</pre>"
     )
-    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=BTN_OPEN, url=listing.url)]])
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t(lang, "k_btn_open"), url=listing.url)]])
     await cq.answer()
     await cq.message.answer(text, reply_markup=kb)
-    await achievements.grant(session, cq.bot, user.id, "first_template")
+    await achievements.grant(session, cq.bot, user.id, "first_template", lang)
     await session.commit()

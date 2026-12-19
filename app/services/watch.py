@@ -9,7 +9,8 @@ from aiogram import Bot
 from aiogram.exceptions import TelegramForbiddenError
 from sqlalchemy import select
 
-from app.bot.ui import fmt_thousands, listing_kb
+from app.bot.i18n import t
+from app.bot.ui import district_label, listing_kb, money, per_month
 from app.db.models import Favorite, Listing, User
 from app.db.session import Session
 from app.parsers.base import ListingData, ParserError
@@ -24,8 +25,8 @@ RECHECK = timedelta(hours=24)
 CHECKS_PER_RUN = 10
 
 
-def _where(l: Listing) -> str:
-    return f"District {ROMAN_BY_NUM[l.district]}" if l.district in ROMAN_BY_NUM else (l.address or "alberlet.hu")
+def _where(l: Listing, lang: str = "en") -> str:
+    return district_label(l.district, lang) if l.district in ROMAN_BY_NUM else (l.address or "alberlet.hu")
 
 
 async def _tell(bot: Bot | None, user_id: int, text: str, kb=None) -> bool:
@@ -66,10 +67,10 @@ async def check_price_changes(source: str, items: list[ListingData], bot: Bot | 
                 .where(Favorite.listing_id == l.id, Favorite.gone.is_not(True), User.is_blocked.is_(False))
             )).all()
             for _, u in rows:
-                text = (f"📉 <b>Price drop!</b> A flat you saved is now cheaper by "
-                        f"{fmt_thousands(old - new)} HUF.\n🏠 {_where(l)}: {fmt_thousands(old)} → "
-                        f"<b>{fmt_thousands(new)} HUF/month</b>")
-                told += await _tell(bot, u.id, text, listing_kb(l, u.lang or "en", is_fav=True))
+                lang = u.lang or "en"
+                text = t(lang, "wt_drop", diff=f"{money(old - new, lang)} HUF", where=_where(l, lang),
+                         old=money(old, lang), new=per_month(new, lang))
+                told += await _tell(bot, u.id, text, listing_kb(l, lang, is_fav=True))
         await s.commit()
     return told
 
@@ -112,12 +113,14 @@ async def check_saved_available(bot: Bot | None) -> int:
                 if not looks_gone(status, final, l.external_id):
                     continue
                 gone_count += 1
-                all_favs = (await s.scalars(select(Favorite).where(Favorite.listing_id == lid))).all()
-                for f in all_favs:
+                all_favs = (await s.execute(
+                    select(Favorite, User.lang).join(User, User.id == Favorite.user_id)
+                    .where(Favorite.listing_id == lid)
+                )).all()
+                for f, ulang in all_favs:
                     f.gone = True
-                    text = (f"😢 A flat you saved seems to be gone from alberlet.hu: "
-                            f"{_where(l)}, {fmt_thousands(l.price_huf) + ' HUF/month' if l.price_huf else ''}\n"
-                            "It was probably rented out. Keep looking: /links")
-                    await _tell(bot, f.user_id, text)
+                    lang = ulang or "en"
+                    price = f"· {per_month(l.price_huf, lang)}" if l.price_huf else ""
+                    await _tell(bot, f.user_id, t(lang, "wt_gone", where=_where(l, lang), price=price))
         await s.commit()
     return gone_count

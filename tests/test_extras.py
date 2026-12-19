@@ -62,9 +62,15 @@ async def add(*ls):
         return [l.id for l in ls]
 
 
+def texts(sess) -> list[str]:
+    """Texts and photo captions in the order they were sent."""
+    return [getattr(c, "text", None) or getattr(c, "caption", None) or "" for c in sess.calls
+            if type(c).__name__ in ("SendMessage", "SendPhoto")]
+
+
 def last(sess, needle: str) -> str:
     """The newest sent text that contains needle (achievement messages may come after it)."""
-    return next(m.text for m in reversed(sess.by_name("SendMessage")) if needle in m.text)
+    return next(x for x in reversed(texts(sess)) if needle in x)
 
 
 async def stats(uid=U) -> GameStats:
@@ -128,20 +134,21 @@ async def test_higher_lower_and_district(env):
 async def test_scam_trap_and_leaderboard(env):
     bot, sess, dp = env
     await dp.feed_update(bot, cb(U, "g:scam"))
-    assert "made-up training example" in sess.by_name("SendMessage")[-1].text
+    scam = sess.by_name("SendPhoto")[-1]
+    assert "made-up training example" in scam.caption and scam.photo.filename.endswith(".png")
     case = game.SCAM_CASES[0]
     for _ in range(5):
         await dp.feed_update(bot, cb(U, f"gs:0:{case.answer}"))
     assert "Never pay before you see the flat" in last(sess, "Red flag")
     assert (await stats()).scam_solved == 5 and "scam_5" in await badges()
     await dp.feed_update(bot, cb(U, f"gs:0:{(case.answer + 1) % 4}"))
-    assert "Not quite" in sess.by_name("SendMessage")[-1].text
+    assert "Not quite" in texts(sess)[-1]
 
     async with Session() as s:
         s.add(GameStats(user_id=99999, points=500, day=game.today(), day_points=500))
         await s.commit()
     await dp.feed_update(bot, msg_update(U, "/game"))
-    menu = sess.by_name("SendMessage")[-1].text
+    menu = sess.by_name("SendPhoto")[-1].caption
     assert "🥇 Player #9999 — 500" in menu and "🥈 You — 50" in menu and "rank today: #2" in menu
 
 
